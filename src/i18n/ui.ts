@@ -37,6 +37,10 @@ export const ui = {
     'release.newer': 'Mais recente',
     'release.older': 'Anterior',
     'releases.lede': 'Todos os singles e EPs, do mais recente ao mais antigo.',
+    'videos.lede': 'Clipes e vídeos mais recentes.',
+    'videos.all': 'Ver a playlist completa no YouTube',
+    'video.watch': 'Assistir',
+    'release.video': 'Vídeo',
     'about.body1':
       'Carlota Sounds é o projeto instrumental de Carlos Henrique, produtor e guitarrista brasileiro. As músicas nascem da exploração dos instrumentos, com a voz como apoio, e passam pela solidão, pela euforia e pelas reflexões mais amplas.',
     'about.body2': 'Que o reflexo destes sons esteja com você.',
@@ -72,6 +76,10 @@ export const ui = {
     'release.newer': 'Newer',
     'release.older': 'Older',
     'releases.lede': 'Every single and EP, newest first.',
+    'videos.lede': 'Latest clips and videos.',
+    'videos.all': 'See the full playlist on YouTube',
+    'video.watch': 'Watch',
+    'release.video': 'Video',
     'about.body1':
       'Carlota Sounds is the instrumental project of Carlos Henrique, a Brazilian producer and guitarist. The songs grow out of exploring the instruments, with the voice as support, and move through loneliness, euphoria and wider reflections.',
     'about.body2': 'May the reflection of these sounds be with you.',

@@ -51,6 +51,17 @@ O `npm run build` valida todos os campos e aponta o arquivo e o campo com erro.
 npm test   # Vitest: funções de src/lib e src/i18n
 ```
 
+## Vídeos do YouTube
+
+A seção de vídeos lê, no build, o RSS da playlist configurada em `src/data/site.ts` (`youtube.playlistId`) e mostra os 6 vídeos mais recentes. Se o YouTube estiver fora do ar, o build continua e a seção não aparece.
+
+Para os vídeos novos aparecerem sem precisar de commit, o workflow `.github/workflows/rebuild-daily.yml` dispara um novo deploy todo dia às 06:17 (Brasília). Configuração única:
+
+1. Na Vercel: Project Settings → Git → Deploy Hooks → criar um hook para a branch `main`.
+2. No GitHub: Settings → Secrets and variables → Actions → criar o secret `VERCEL_DEPLOY_HOOK_URL` com a URL do hook.
+
+Sem o secret o workflow só avisa e não faz nada. Também dá para rodar manualmente em Actions → Daily rebuild → Run workflow.
+
 ## Idiomas
 
 O site é em português (`/`) e inglês (`/en/`). Na Vercel, visitantes cujo navegador não está em português são redirecionados para `/en/` (`vercel.json`). Ao trocar de idioma manualmente, o cookie `lang` guarda a escolha e o redirecionamento deixa de valer.

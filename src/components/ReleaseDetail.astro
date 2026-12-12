@@ -2,6 +2,7 @@
 import { Image, Picture } from 'astro:assets'
 import SpotifyFacade from '@/components/SpotifyFacade.astro'
 import AlsoOn from '@/components/AlsoOn.astro'
+import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import { describeRelease } from '@/lib/format'
 import { totalDuration } from '@/lib/platforms'
 import { formatDate, localizePath, releasePath, toLocale, useTranslations } from '@/i18n/ui'
@@ -60,6 +61,15 @@ const neighbours = [
       </p>
       <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} class="mb-5" />
       <AlsoOn links={links} class="mb-10" />
+
+      {links.youtube && (
+        <section aria-labelledby="video-title" class="mb-10 max-w-xl">
+          <h2 id="video-title" class="font-script mb-3 text-4xl leading-none">
+            {t('release.video')}
+          </h2>
+          <YouTubeFacade videoId={links.youtube} title={title} />
+        </section>
+      )}
 
       {tracks.length > 1 && (
         <section aria-labelledby="tracks-title" class="max-w-md">

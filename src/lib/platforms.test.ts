@@ -31,10 +31,10 @@ describe('releasePlatformLinks', () => {
     const links = releasePlatformLinks({
       spotify: 'https://open.spotify.com/album/6KY1uNCzyh336AQ3KMTDgx',
       deezer: 'https://www.deezer.com/album/307962527',
-      youtube: 'rqFShiMqO9U',
+      youtube: 'lnNW-rn3Cxc',
     })
     expect(links.map((l) => l.id)).toEqual(['spotify', 'deezer', 'youtube'])
-    expect(links.at(-1)?.url).toBe('https://www.youtube.com/watch?v=rqFShiMqO9U')
+    expect(links.at(-1)?.url).toBe('https://www.youtube.com/watch?v=lnNW-rn3Cxc')
   })
 })
 
