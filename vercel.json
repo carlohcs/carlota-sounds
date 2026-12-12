@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/en/",
+      "permanent": false,
+      "has": [{ "type": "header", "key": "accept-language", "value": "^\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT])" }],
+      "missing": [{ "type": "cookie", "key": "lang" }]
+    },
+    {
+      "source": "/links",
+      "destination": "/en/links",
+      "permanent": false,
+      "has": [{ "type": "header", "key": "accept-language", "value": "^\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT])" }],
+      "missing": [{ "type": "cookie", "key": "lang" }]
+    }
+  ],
+  "headers": [
+    {
+      "source": "/fonts/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

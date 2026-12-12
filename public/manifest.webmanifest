@@ -1,0 +1,9 @@
+{
+  "name": "Carlota Sounds",
+  "short_name": "Carlota Sounds",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#1d1820",
+  "theme_color": "#1d1820",
+  "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

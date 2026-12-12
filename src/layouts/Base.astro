@@ -1,0 +1,67 @@
+---
+import '@/styles/global.css'
+import { site } from '@/data/site'
+import { htmlLang, localizePath, locales, ogLocale, toLocale, useTranslations } from '@/i18n/ui'
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string
+  description?: string
+  /** Path without locale prefix, used for canonical and hreflang (e.g. "/links") */
+  path?: string
+  ogImage?: string
+}
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const { title, description = t('site.description'), path = '/', ogImage = site.ogImage } = Astro.props
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('site.tagline')}`
+const canonical = new URL(localizePath(path, locale), site.url).href
+const ogImageUrl = new URL(ogImage, site.url).href
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={htmlLang[l]} href={new URL(localizePath(path, l), site.url).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(path, site.url).href} />
+
+    <link rel="preload" href="/fonts/caveat-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/milliard-light.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="author" content={site.author} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {locales
+      .filter((l) => l !== locale)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={ogLocale[l]} />
+      ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.twitter} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <slot name="head" />
+  </head>
+  <body class="grain">
+    <slot />
+  </body>
+</html>

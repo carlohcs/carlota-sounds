@@ -1,0 +1,26 @@
+---
+import Logo from '@/components/Logo.astro'
+import LangSwitch from '@/components/LangSwitch.astro'
+import { platforms } from '@/data/site'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(toLocale(Astro.currentLocale))
+---
+
+<header class="wrap flex items-center justify-between py-6">
+  <Logo class="h-auto w-44" />
+  <LangSwitch class="text-fog text-sm font-medium underline-offset-4 hover:underline" />
+</header>
+<main class="wrap grid min-h-[70svh] content-center gap-4 py-16">
+  <h1 class="font-script text-6xl leading-none md:text-8xl">{t('placeholder.title')}</h1>
+  <p class="text-fog max-w-prose">{t('placeholder.body')}</p>
+  <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+    {platforms.map((p) => (
+      <li>
+        <a href={p.url} class="font-medium underline-offset-4 hover:underline">
+          {p.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</main>

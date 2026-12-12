@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Milliard';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/milliard-light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Milliard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/milliard-medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caveat';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/caveat-400.woff2') format('woff2');
+}
+
+/* Palette pulled from the album covers */
+@theme {
+  --color-penumbra: #1d1820; /* plum-black: An Impasse, Restos */
+  --color-penumbra-2: #2a2230; /* raised surface */
+  --color-fog: #b9b3c2; /* lilac fog: Propósitos, mountains */
+  --color-petal: #f3dcd2; /* watercolor peach: Um Fim, A New Time */
+  --color-bloom: #d4568a; /* magenta light: Greensleeves */
+  --color-moss: #6f7a5a; /* forest: Stay Home */
+
+  --font-sans: 'Milliard', ui-sans-serif, system-ui, sans-serif;
+  --font-script: 'Caveat', 'Segoe Script', cursive;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-penumbra text-petal font-sans font-light antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  img,
+  video {
+    height: auto;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bloom);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+}
+
+/* Film grain over the whole page, no image request */
+@utility grain {
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility wrap {
+  width: min(72rem, 100% - 3rem);
+  margin-inline: auto;
+}
