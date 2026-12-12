@@ -1,6 +1,7 @@
 ---
 import { Image, Picture } from 'astro:assets'
 import Seeds from '@/components/Seeds.astro'
+import DandelionDrift from '@/components/DandelionDrift.astro'
 import SpotifyFacade from '@/components/SpotifyFacade.astro'
 import AlsoOn from '@/components/AlsoOn.astro'
 import { describeRelease } from '@/lib/format'
@@ -30,6 +31,7 @@ const href = releasePath(release.id, locale)
     class="absolute inset-0 -z-20 size-full scale-125 object-cover blur-3xl brightness-[.45] saturate-125"
   />
   <div class="from-penumbra absolute inset-0 -z-10 bg-linear-to-t from-[6%] to-transparent to-55%"></div>
+  <DandelionDrift />
   <Seeds />
 
   <div class="wrap grid gap-8 pt-28 pb-16 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-10 md:pb-20">
