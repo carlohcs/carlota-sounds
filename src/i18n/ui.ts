@@ -2,7 +2,7 @@ export const locales = ['pt-br', 'en'] as const
 export type Locale = (typeof locales)[number]
 export const defaultLocale: Locale = 'pt-br'
 
-/** BCP 47 tag used in <html lang> and og:locale */
+/** BCP 47 tag used in <html lang>, hreflang and date formatting */
 export const htmlLang: Record<Locale, string> = { 'pt-br': 'pt-BR', en: 'en' }
 export const ogLocale: Record<Locale, string> = { 'pt-br': 'pt_BR', en: 'en_US' }
 
@@ -11,37 +11,71 @@ export const ui = {
     'site.tagline': 'Um reflexo de sons',
     'site.description':
       'Carlota Sounds é o projeto instrumental de Carlos Henrique, produtor e guitarrista brasileiro. Músicas sobre solidão, euforia e o silêncio entre elas. Ouça com fones de ouvido.',
+    'nav.skip': 'Pular para o conteúdo',
+    'nav.home': 'Página inicial do Carlota Sounds',
     'nav.releases': 'Lançamentos',
     'nav.videos': 'Vídeos',
+    'nav.about': 'Sobre',
     'nav.links': 'Links',
     'lang.switch': 'English',
     'lang.switchLabel': 'Read this page in English',
     'footer.listen': 'Ouça onde estiver',
-    'placeholder.title': 'Novo site em construção',
-    'placeholder.body': 'Enquanto isso, as músicas estão em todas as plataformas.',
+    'hero.latest': 'Lançamento mais recente',
     'release.single': 'Single',
     'release.ep': 'EP',
     'release.album': 'Álbum',
     'release.cover': 'Cover',
     'release.with': 'com',
+    'list.and': 'e',
+    'release.playOn': 'Tocar no Spotify',
+    'release.playerTitle': 'Player do Spotify',
+    'release.alsoOn': 'Também em',
+    'release.tracks': 'Faixas',
+    'release.total': 'Duração total',
+    'release.released': 'Lançado em',
+    'release.all': 'Todos os lançamentos',
+    'release.newer': 'Mais recente',
+    'release.older': 'Anterior',
+    'releases.lede': 'Todos os singles e EPs, do mais recente ao mais antigo.',
+    'about.body1':
+      'Carlota Sounds é o projeto instrumental de Carlos Henrique, produtor e guitarrista brasileiro. As músicas nascem da exploração dos instrumentos, com a voz como apoio, e passam pela solidão, pela euforia e pelas reflexões mais amplas.',
+    'about.body2': 'Que o reflexo destes sons esteja com você.',
+    'about.photoAlt': 'Carlos Henrique, o músico por trás do Carlota Sounds',
   },
   en: {
     'site.tagline': 'A reflection of sounds',
     'site.description':
       'Carlota Sounds is the instrumental project of Carlos Henrique, a Brazilian producer and guitarist. Pieces about loneliness, euphoria and the quiet between them. Best heard with headphones.',
+    'nav.skip': 'Skip to content',
+    'nav.home': 'Carlota Sounds home page',
     'nav.releases': 'Releases',
     'nav.videos': 'Videos',
+    'nav.about': 'About',
     'nav.links': 'Links',
     'lang.switch': 'Português',
     'lang.switchLabel': 'Ler esta página em português',
     'footer.listen': 'Listen wherever you are',
-    'placeholder.title': 'New site on the way',
-    'placeholder.body': 'Meanwhile, the music is on every platform.',
+    'hero.latest': 'Latest release',
     'release.single': 'Single',
     'release.ep': 'EP',
     'release.album': 'Album',
     'release.cover': 'Cover',
     'release.with': 'with',
+    'list.and': 'and',
+    'release.playOn': 'Play on Spotify',
+    'release.playerTitle': 'Spotify player',
+    'release.alsoOn': 'Also on',
+    'release.tracks': 'Tracks',
+    'release.total': 'Total length',
+    'release.released': 'Released on',
+    'release.all': 'All releases',
+    'release.newer': 'Newer',
+    'release.older': 'Older',
+    'releases.lede': 'Every single and EP, newest first.',
+    'about.body1':
+      'Carlota Sounds is the instrumental project of Carlos Henrique, a Brazilian producer and guitarist. The songs grow out of exploring the instruments, with the voice as support, and move through loneliness, euphoria and wider reflections.',
+    'about.body2': 'May the reflection of these sounds be with you.',
+    'about.photoAlt': 'Carlos Henrique, the musician behind Carlota Sounds',
   },
 } as const satisfies Record<Locale, Record<string, string>>
 
@@ -59,4 +93,25 @@ export function toLocale(value: string | undefined): Locale {
 export function localizePath(path: string, locale: Locale) {
   const clean = path.startsWith('/') ? path : `/${path}`
   return locale === defaultLocale ? clean : `/${locale}${clean === '/' ? '/' : clean}`
+}
+
+/** The same page in every locale, as absolute site paths. */
+export type Alternates = Record<Locale, string>
+
+/** Alternates for pages whose path is the same in both languages (/, /links). */
+export function alternatesFor(path: string): Alternates {
+  return { 'pt-br': localizePath(path, 'pt-br'), en: localizePath(path, 'en') }
+}
+
+/** Release pages use a translated segment: /musicas/<slug> and /en/music/<slug>. */
+export function releasePath(slug: string, locale: Locale) {
+  return locale === 'en' ? `/en/music/${slug}` : `/musicas/${slug}`
+}
+
+export function releaseAlternates(slug: string): Alternates {
+  return { 'pt-br': releasePath(slug, 'pt-br'), en: releasePath(slug, 'en') }
+}
+
+export function formatDate(date: Date, locale: Locale) {
+  return new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: 'long', timeZone: 'UTC' }).format(date)
 }

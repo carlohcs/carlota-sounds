@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets'
+import { describeRelease } from '@/lib/format'
+import { releasePath, toLocale, useTranslations } from '@/i18n/ui'
+import type { Release } from '@/lib/releases'
+
+interface Props {
+  release: Release
+}
+
+const { release } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const { title, cover, coverAlt, date } = release.data
+---
+
+<li>
+  <a href={releasePath(release.id, locale)} class="group block">
+    <Picture
+      src={cover}
+      alt={coverAlt[locale]}
+      formats={['avif', 'webp']}
+      widths={[240, 360, 480, 720]}
+      sizes="(min-width: 72rem) 16rem, (min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 45vw"
+      loading="lazy"
+      decoding="async"
+      class="bg-penumbra-2 mb-3 block aspect-square w-full rounded-[3px] object-cover"
+    />
+    <h3 class="font-script text-[1.75rem] leading-[1.05] decoration-1 underline-offset-4 group-hover:underline">
+      {title}
+    </h3>
+    <p class="text-fog text-sm">
+      {date.getUTCFullYear()}, {describeRelease(release.data, t)}
+    </p>
+  </a>
+</li>

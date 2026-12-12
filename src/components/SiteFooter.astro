@@ -1,0 +1,35 @@
+---
+import LangSwitch from '@/components/LangSwitch.astro'
+import { platforms, site } from '@/data/site'
+import { toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+
+interface Props {
+  alternates: Alternates
+}
+
+const { alternates } = Astro.props
+const t = useTranslations(toLocale(Astro.currentLocale))
+---
+
+<footer class="border-fog/15 mt-16 border-t py-12">
+  <div class="wrap text-fog grid gap-6 text-[0.9375rem] sm:grid-cols-[1fr_auto] sm:items-end">
+    <div>
+      <p class="text-petal font-script text-3xl leading-none">{t('footer.listen')}</p>
+      <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+        {platforms.map((p) => (
+          <li>
+            <a href={p.url} class="hover:text-petal underline-offset-4 transition-colors hover:underline">
+              {p.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="flex items-center gap-6 sm:justify-end">
+      <LangSwitch alternates={alternates} class="hover:text-petal underline-offset-4 hover:underline" />
+      <span>
+        © {new Date().getFullYear()} {site.name}
+      </span>
+    </div>
+  </div>
+</footer>

@@ -1,33 +1,25 @@
 ---
-import { localizePath, toLocale, useTranslations, type Locale } from '@/i18n/ui'
+import { htmlLang, toLocale, useTranslations, type Alternates, type Locale } from '@/i18n/ui'
 
 interface Props {
-  /** Path without locale prefix for the current page */
-  path?: string
+  /** This page in every locale */
+  alternates: Alternates
   class?: string
 }
 
-const { path = '/', class: className = '' } = Astro.props
+const { alternates, class: className = '' } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const target: Locale = locale === 'pt-br' ? 'en' : 'pt-br'
 const t = useTranslations(locale)
 ---
 
 <a
-  href={localizePath(path, target)}
-  hreflang={target === 'en' ? 'en' : 'pt-BR'}
-  lang={target === 'en' ? 'en' : 'pt-BR'}
+  href={alternates[target]}
+  hreflang={htmlLang[target]}
+  lang={htmlLang[target]}
   aria-label={t('lang.switchLabel')}
   data-set-lang={target}
   class={className}
 >
   {t('lang.switch')}
 </a>
-
-<script is:inline>
-  // Remember an explicit language choice so the Accept-Language redirect stops applying.
-  document.addEventListener('click', (e) => {
-    const link = e.target instanceof Element && e.target.closest('[data-set-lang]')
-    if (link) document.cookie = `lang=${link.getAttribute('data-set-lang')}; path=/; max-age=31536000; samesite=lax`
-  })
-</script>

@@ -1,0 +1,34 @@
+---
+import Logo from '@/components/Logo.astro'
+import LangSwitch from '@/components/LangSwitch.astro'
+import { localizePath, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+
+interface Props {
+  alternates: Alternates
+  /** Float over the hero instead of taking space */
+  overlay?: boolean
+}
+
+const { alternates, overlay = false } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const home = localizePath('/', locale)
+const linkClass = 'text-fog hover:text-petal underline-offset-4 transition-colors hover:underline'
+---
+
+<header class:list={['z-10 w-full py-6', overlay && 'absolute inset-x-0 top-0']}>
+  <div class="wrap flex items-center justify-between gap-6">
+    <a href={home} aria-label={t('nav.home')} class="text-petal shrink-0">
+      <Logo class="h-auto w-36 sm:w-44" />
+    </a>
+    <nav class="flex items-center gap-5 text-sm font-medium">
+      <a href={`${home}#lancamentos`} class:list={[linkClass, 'hidden sm:inline']}>
+        {t('nav.releases')}
+      </a>
+      <a href={`${home}#sobre`} class:list={[linkClass, 'hidden sm:inline']}>
+        {t('nav.about')}
+      </a>
+      <LangSwitch alternates={alternates} class={linkClass} />
+    </nav>
+  </div>
+</header>

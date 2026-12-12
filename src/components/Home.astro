@@ -1,0 +1,31 @@
+---
+import HeroRelease from '@/components/HeroRelease.astro'
+import ReleaseCard from '@/components/ReleaseCard.astro'
+import About from '@/components/About.astro'
+import { getFeaturedRelease, getReleases } from '@/lib/releases'
+import { site } from '@/data/site'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(toLocale(Astro.currentLocale))
+const [featured, releases] = await Promise.all([getFeaturedRelease(), getReleases()])
+---
+
+<h1 class="sr-only">
+  {site.name}: {t('site.tagline')}
+</h1>
+
+<HeroRelease release={featured} />
+
+<section id="lancamentos" class="wrap scroll-mt-8 py-20" aria-labelledby="releases-title">
+  <h2 id="releases-title" class="font-script mb-2 text-[clamp(2.4rem,6vw,3.5rem)] leading-none">
+    {t('nav.releases')}
+  </h2>
+  <p class="text-fog mb-10 max-w-xl">{t('releases.lede')}</p>
+  <ul class="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+    {releases.map((release) => (
+      <ReleaseCard release={release} />
+    ))}
+  </ul>
+</section>
+
+<About />

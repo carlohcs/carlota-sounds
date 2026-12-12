@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets'
+import photo from '@/assets/artist/carlohcs.jpeg'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(toLocale(Astro.currentLocale))
+---
+
+<section id="sobre" class="wrap scroll-mt-8 py-20" aria-labelledby="about-title">
+  <div class="grid items-center gap-10 md:grid-cols-[auto_1fr]">
+    <Picture
+      src={photo}
+      alt={t('about.photoAlt')}
+      formats={['avif', 'webp']}
+      widths={[160, 240, 320]}
+      sizes="10rem"
+      loading="lazy"
+      class="size-40 rounded-full object-cover grayscale-[.3] sepia-[.2]"
+    />
+    <div class="max-w-[38rem]">
+      <h2 id="about-title" class="font-script mb-4 text-[clamp(2.4rem,6vw,3.5rem)] leading-none">
+        {t('nav.about')}
+      </h2>
+      <p class="text-fog mb-4">{t('about.body1')}</p>
+      <p>{t('about.body2')}</p>
+    </div>
+  </div>
+</section>

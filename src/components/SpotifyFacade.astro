@@ -1,0 +1,50 @@
+---
+/**
+ * Facade for the Spotify player: renders a plain link to the album, and only on click
+ * swaps it for the real embed iframe. Without JS the link still opens Spotify.
+ */
+import { spotifyEmbedUrl } from '@/lib/platforms'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+interface Props {
+  /** open.spotify.com album URL */
+  url: string
+  title: string
+  /** Number of tracks: multi-track releases get the taller player with the tracklist */
+  trackCount?: number
+  class?: string
+}
+
+const { url, title, trackCount = 1, class: className = '' } = Astro.props
+const t = useTranslations(toLocale(Astro.currentLocale))
+const height = trackCount > 1 ? 352 : 152
+---
+
+<div
+  class:list={['spotify-facade', className]}
+  data-embed={spotifyEmbedUrl(url)}
+  data-height={height}
+  data-title={`${t('release.playerTitle')}: ${title}`}
+>
+  <a href={url} class="btn btn-primary" data-facade-trigger>
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M8 5.5v13l11-6.5z"></path>
+    </svg>
+    {t('release.playOn')}
+  </a>
+</div>
+
+<script>
+  for (const facade of document.querySelectorAll<HTMLElement>('.spotify-facade')) {
+    facade.querySelector('[data-facade-trigger]')?.addEventListener('click', (event) => {
+      event.preventDefault()
+      const iframe = document.createElement('iframe')
+      iframe.src = facade.dataset.embed ?? ''
+      iframe.title = facade.dataset.title ?? 'Spotify'
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+      iframe.style.cssText = `width:100%;max-width:32rem;height:${facade.dataset.height}px;border:0;border-radius:12px;display:block`
+      facade.replaceChildren(iframe)
+      iframe.focus()
+    })
+  }
+</script>
