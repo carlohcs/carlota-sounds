@@ -90,7 +90,8 @@ export const ui = {
     'about.body2': 'May the reflection of these sounds be with you.',
     'about.photoAlt': 'Carlos Henrique, the musician behind Carlota Sounds',
     'links.title': 'Links',
-    'links.description': 'Listen to Carlota Sounds on Spotify, Apple Music, Deezer and YouTube, and follow along on Instagram.',
+    'links.description':
+      'Listen to Carlota Sounds on Spotify, Apple Music, Deezer and YouTube, and follow along on Instagram.',
     'links.listen': 'Listen and follow',
     'links.latestVideo': 'Latest video',
     'links.site': 'Visit the website',
