@@ -14,6 +14,8 @@ interface Props {
   ogImage?: string
   /** Header floats over the first section (home hero) instead of sitting above it */
   overlayHeader?: boolean
+  /** No site header and footer (link-in-bio page) */
+  minimal?: boolean
 }
 
 const locale = toLocale(Astro.currentLocale)
@@ -24,6 +26,7 @@ const {
   alternates = alternatesFor('/'),
   ogImage = site.ogImage,
   overlayHeader = false,
+  minimal = false,
 } = Astro.props
 
 const abs = (path: string) => new URL(path, site.url).href
@@ -77,11 +80,11 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('sit
     >
       {t('nav.skip')}
     </a>
-    <SiteHeader alternates={alternates} overlay={overlayHeader} />
+    {!minimal && <SiteHeader alternates={alternates} overlay={overlayHeader} />}
     <main id="main">
       <slot />
     </main>
-    <SiteFooter alternates={alternates} />
+    {!minimal && <SiteFooter alternates={alternates} />}
     <script is:inline>
       // Remember an explicit language choice so the Accept-Language redirect stops applying.
       document.addEventListener('click', (e) => {

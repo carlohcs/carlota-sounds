@@ -1,0 +1,11 @@
+---
+import Base from '@/layouts/Base.astro'
+import LinksPage from '@/components/LinksPage.astro'
+import { alternatesFor, useTranslations } from '@/i18n/ui'
+
+const t = useTranslations('pt-br')
+---
+
+<Base title={t('links.title')} description={t('links.description')} alternates={alternatesFor('/links')} minimal>
+  <LinksPage />
+</Base>

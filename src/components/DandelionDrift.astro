@@ -13,10 +13,16 @@ import { head, spokes, stem } from '@/components/dandelion-geometry'
 interface Props {
   /** How many seeds are in the air at once */
   count?: number
+  /**
+   * hero: on md+ the flower stands between the hero text and the cover.
+   * corner: on md+ the flower sits in the bottom-left corner (single-column pages).
+   * Phones always use the bottom-right corner.
+   */
+  placement?: 'hero' | 'corner'
   class?: string
 }
 
-const { count = 48, class: className = '' } = Astro.props
+const { count = 48, placement = 'hero', class: className = '' } = Astro.props
 
 // Colours of the v1 animation: lilac, magenta, rose
 const colours = ['#b962d6', '#dc5cba', '#dc4972']
@@ -56,7 +62,11 @@ const seeds = Array.from({ length: count }, () => {
 ---
 
 <div
-  class:list={['dandelion-drift pointer-events-none absolute inset-0 -z-[5] overflow-hidden', className]}
+  class:list={[
+    'dandelion-drift pointer-events-none absolute inset-0 -z-[5] overflow-hidden',
+    placement === 'corner' && 'is-corner',
+    className,
+  ]}
   aria-hidden="true"
 >
   <svg class="bloom absolute" viewBox="0 0 311.02 401.42">
@@ -118,6 +128,10 @@ const seeds = Array.from({ length: count }, () => {
       --left: calc(50% - var(--w) / 2);
       --dir: 1;
       --flip: 1;
+    }
+    .dandelion-drift.is-corner {
+      --w: clamp(8rem, 16vw, 17rem);
+      --left: -1.5rem;
     }
   }
   .bloom {

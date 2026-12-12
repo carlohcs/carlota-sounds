@@ -45,6 +45,11 @@ export const ui = {
       'Carlota Sounds é o projeto instrumental de Carlos Henrique, produtor e guitarrista brasileiro. As músicas nascem da exploração dos instrumentos, com a voz como apoio, e passam pela solidão, pela euforia e pelas reflexões mais amplas.',
     'about.body2': 'Que o reflexo destes sons esteja com você.',
     'about.photoAlt': 'Carlos Henrique, o músico por trás do Carlota Sounds',
+    'links.title': 'Links',
+    'links.description': 'Ouça o Carlota Sounds no Spotify, Apple Music, Deezer e YouTube, e acompanhe no Instagram.',
+    'links.listen': 'Ouça e acompanhe',
+    'links.latestVideo': 'Vídeo mais recente',
+    'links.site': 'Visitar o site',
   },
   en: {
     'site.tagline': 'A reflection of sounds',
@@ -84,6 +89,11 @@ export const ui = {
       'Carlota Sounds is the instrumental project of Carlos Henrique, a Brazilian producer and guitarist. The songs grow out of exploring the instruments, with the voice as support, and move through loneliness, euphoria and wider reflections.',
     'about.body2': 'May the reflection of these sounds be with you.',
     'about.photoAlt': 'Carlos Henrique, the musician behind Carlota Sounds',
+    'links.title': 'Links',
+    'links.description': 'Listen to Carlota Sounds on Spotify, Apple Music, Deezer and YouTube, and follow along on Instagram.',
+    'links.listen': 'Listen and follow',
+    'links.latestVideo': 'Latest video',
+    'links.site': 'Visit the website',
   },
 } as const satisfies Record<Locale, Record<string, string>>
 
