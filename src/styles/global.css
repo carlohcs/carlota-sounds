@@ -38,6 +38,13 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* In-page links (#lancamentos, #videos...) land below the fixed header */
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     @apply bg-penumbra text-petal font-sans font-light antialiased;

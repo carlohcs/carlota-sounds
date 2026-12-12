@@ -1,19 +1,13 @@
 ---
 /**
  * Fixed site header. At the top of the page it spans the content width with no background;
- * once the page scrolls it eases into a narrower floating pill (the "zoom out"), with a
- * translucent background. A sentinel + IntersectionObserver toggles the state; the motion
+ * once the page scrolls it eases into a floating pill at 70% of that width (a subtle "zoom
+ * out"), with a translucent background. The language switch lives in the footer. A sentinel + IntersectionObserver toggles the state; the motion
  * itself is a CSS transition, turned off for reduced motion.
  */
 import Logo from '@/components/Logo.astro'
-import LangSwitch from '@/components/LangSwitch.astro'
-import { localizePath, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+import { localizePath, toLocale, useTranslations } from '@/i18n/ui'
 
-interface Props {
-  alternates: Alternates
-}
-
-const { alternates } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const home = localizePath('/', locale)
@@ -27,13 +21,12 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
       <Logo class="logo h-auto" />
     </a>
     <nav aria-label={t('nav.menu')} class="flex items-center gap-5 text-sm font-medium">
-      <a href={`${home}#lancamentos`} class:list={[linkClass, 'hidden sm:inline']}>
+      <a href={`${home}#lancamentos`} class={linkClass}>
         {t('nav.releases')}
       </a>
-      <a href={`${home}#sobre`} class:list={[linkClass, 'hidden sm:inline']}>
+      <a href={`${home}#sobre`} class={linkClass}>
         {t('nav.about')}
       </a>
-      <LangSwitch alternates={alternates} class={linkClass} />
     </nav>
   </div>
 </header>
@@ -55,7 +48,8 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
     transition: padding-top 0.5s var(--ease);
   }
   .nav-shell {
-    width: min(72rem, 100% - 3rem);
+    --full: min(72rem, 100% - 3rem);
+    width: var(--full);
     padding: 0.5rem 0;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -80,13 +74,19 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
     padding-top: 0.75rem;
   }
   .is-scrolled .nav-shell {
-    width: min(46rem, 100% - 1.5rem);
+    /* Phones: keep almost the full width so logo and links fit; larger screens: 70% */
+    width: calc(100% - 1.5rem);
     padding: 0.6rem 1.25rem 0.6rem 1.5rem;
     background-color: rgb(29 24 32 / 0.72);
     border-color: rgb(185 179 194 / 0.18);
     box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.65);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+  @media (min-width: 40rem) {
+    .is-scrolled .nav-shell {
+      width: calc(var(--full) * 0.7);
+    }
   }
   .is-scrolled :global(.logo) {
     width: 8rem;

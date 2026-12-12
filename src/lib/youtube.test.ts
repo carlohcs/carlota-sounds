@@ -67,10 +67,10 @@ describe('getPlaylistVideos', () => {
     expect(videos.map((v) => v.id)).toEqual(['numericTitl', 'Ujm2Z3rFjPY'])
   })
 
-  it('fetches once per playlist and reuses the result', async () => {
+  it('fetches once per playlist, even with different limits', async () => {
     const fetcher = okFetch(feed)
-    await getPlaylistVideos('PL123', { fetcher })
-    await getPlaylistVideos('PL123', { fetcher })
+    expect(await getPlaylistVideos('PL123', { fetcher })).toHaveLength(4)
+    expect(await getPlaylistVideos('PL123', { limit: 1, fetcher })).toHaveLength(1)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 

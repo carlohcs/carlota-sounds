@@ -11,10 +11,12 @@ import { toLocale, useTranslations } from '@/i18n/ui'
 interface Props {
   videoId: string
   title: string
+  /** Show the title over the poster (off when the title is already printed next to it) */
+  showTitle?: boolean
   class?: string
 }
 
-const { videoId, title, class: className = '' } = Astro.props
+const { videoId, title, showTitle = true, class: className = '' } = Astro.props
 const t = useTranslations(toLocale(Astro.currentLocale))
 const label = `${t('video.watch')}: ${title}`
 ---
@@ -24,7 +26,7 @@ const label = `${t('video.watch')}: ${title}`
   title={title}
   params="rel=0"
   style="background-image: none"
-  class:list={['overflow-hidden rounded-[3px]', className]}
+  class:list={['overflow-hidden rounded-[3px]', !showTitle && 'yt-no-title', className]}
 >
   <img
     src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
@@ -57,5 +59,9 @@ const label = `${t('video.watch')}: ${title}`
   }
   lite-youtube.lyt-activated > .yt-poster {
     display: none;
+  }
+  /* Keep lite-youtube's top gradient, drop the duplicated title text */
+  lite-youtube.yt-no-title::before {
+    content: '';
   }
 </style>

@@ -43,23 +43,26 @@ type Options = {
 const cache = new Map<string, Promise<Video[]>>()
 
 /**
- * Latest videos of a playlist, read at build time. Never throws: if YouTube is down or the
- * feed is invalid the build goes on with an empty list and the videos section is hidden.
- * Results are cached per playlist so the pt-BR and en pages share one request.
+ * Latest videos of a playlist (YouTube feeds carry up to 15), read at build time. Never throws:
+ * if YouTube is down or the feed is invalid the build goes on with an empty list and the videos
+ * section is hidden. The whole feed is cached per playlist, so every page and every `limit`
+ * shares one request.
  */
-export function getPlaylistVideos(playlistId: string, { limit = 6, timeoutMs = 8000, fetcher = fetch }: Options = {}) {
-  const key = `${playlistId}:${limit}`
-  if (!cache.has(key)) {
-    cache.set(key, loadPlaylist(playlistId, limit, timeoutMs, fetcher))
+export async function getPlaylistVideos(
+  playlistId: string,
+  { limit = 15, timeoutMs = 8000, fetcher = fetch }: Options = {},
+): Promise<Video[]> {
+  if (!cache.has(playlistId)) {
+    cache.set(playlistId, loadPlaylist(playlistId, timeoutMs, fetcher))
   }
-  return cache.get(key)!
+  return (await cache.get(playlistId)!).slice(0, limit)
 }
 
-async function loadPlaylist(playlistId: string, limit: number, timeoutMs: number, fetcher: typeof fetch) {
+async function loadPlaylist(playlistId: string, timeoutMs: number, fetcher: typeof fetch) {
   try {
     const response = await fetcher(playlistFeedUrl(playlistId), { signal: AbortSignal.timeout(timeoutMs) })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    return parseYouTubeFeed(await response.text()).slice(0, limit)
+    return parseYouTubeFeed(await response.text())
   } catch (error) {
     console.warn(`[youtube] Could not load playlist ${playlistId}, hiding videos: ${(error as Error).message}`)
     return []

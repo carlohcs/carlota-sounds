@@ -19,7 +19,7 @@ const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const [featured, [latestVideo]] = await Promise.all([
   getFeaturedRelease(),
-  getPlaylistVideos(site.youtube.playlistId, { limit: 6 }),
+  getPlaylistVideos(site.youtube.playlistId, { limit: 1 }),
 ])
 const { title, cover, coverAlt, date, links } = featured.data
 const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube')

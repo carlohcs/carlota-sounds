@@ -77,7 +77,7 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('sit
     >
       {t('nav.skip')}
     </a>
-    {!minimal && <SiteHeader alternates={alternates} />}
+    {!minimal && <SiteHeader />}
     <main id="main">
       <slot />
     </main>
