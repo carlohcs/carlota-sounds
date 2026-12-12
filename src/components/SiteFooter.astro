@@ -1,35 +1,86 @@
 ---
+import Logo from '@/components/Logo.astro'
 import LangSwitch from '@/components/LangSwitch.astro'
-import { platforms, site } from '@/data/site'
-import { toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+import PlatformIcon from '@/components/PlatformIcon.astro'
+import { platforms, site, type PlatformId } from '@/data/site'
+import { localizePath, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
 
 interface Props {
   alternates: Alternates
 }
 
 const { alternates } = Astro.props
-const t = useTranslations(toLocale(Astro.currentLocale))
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const home = localizePath('/', locale)
+const byId = (ids: PlatformId[]) => ids.map((id) => platforms.find((p) => p.id === id)!)
+
+const columns = [
+  {
+    title: t('footer.listen'),
+    links: byId(['spotify', 'appleMusic', 'deezer', 'youtubeMusic']).map((p) => ({ label: p.name, href: p.url })),
+  },
+  {
+    title: t('footer.explore'),
+    links: [
+      { label: t('nav.releases'), href: `${home}#lancamentos` },
+      { label: t('nav.videos'), href: `${home}#videos` },
+      { label: t('nav.about'), href: `${home}#sobre` },
+      { label: t('nav.links'), href: localizePath('/links', locale) },
+    ],
+  },
+  {
+    title: t('footer.follow'),
+    links: byId(['instagram', 'youtube']).map((p) => ({ label: p.name, href: p.url })),
+    withLangSwitch: true,
+  },
+]
+const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-colors hover:underline'
 ---
 
-<footer class="border-fog/15 mt-16 border-t py-12">
-  <div class="wrap text-fog grid gap-6 text-[0.9375rem] sm:grid-cols-[1fr_auto] sm:items-end">
-    <div>
-      <p class="text-petal font-script text-3xl leading-none">{t('footer.listen')}</p>
-      <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-        {platforms.map((p) => (
-          <li>
-            <a href={p.url} class="hover:text-petal underline-offset-4 transition-colors hover:underline">
-              {p.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-    <div class="flex items-center gap-6 sm:justify-end">
-      <LangSwitch alternates={alternates} class="hover:text-petal underline-offset-4 hover:underline" />
-      <span>
-        © {new Date().getFullYear()} {site.name}
-      </span>
-    </div>
+<footer class="bg-penumbra-2 mt-24">
+  <div class="wrap grid gap-10 py-16 sm:grid-cols-3">
+    {columns.map((column) => (
+      <div>
+        <h2 class="text-petal mb-5 text-lg font-medium">{column.title}</h2>
+        <ul class="space-y-2.5 text-[1.0625rem]">
+          {column.links.map((link) => (
+            <li>
+              <a href={link.href} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+          {'withLangSwitch' in column && (
+            <li class="pt-4">
+              <LangSwitch alternates={alternates} class={linkClass} />
+            </li>
+          )}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="wrap border-fog/15 flex flex-col items-center gap-6 border-t py-8 sm:flex-row sm:justify-between">
+    <a href={home} aria-label={t('nav.home')} class="text-petal">
+      <Logo class="h-auto w-40" />
+    </a>
+    <ul class="flex flex-wrap justify-center gap-5" aria-label={t('footer.platforms')}>
+      {platforms.map((p) => (
+        <li>
+          <a
+            href={p.url}
+            aria-label={p.name}
+            title={p.name}
+            class="text-petal/80 hover:text-petal block p-1 transition-colors"
+          >
+            <PlatformIcon id={p.id} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="text-petal/80 text-[0.9375rem]">
+      © {new Date().getFullYear()} {site.name}
+    </p>
   </div>
 </footer>

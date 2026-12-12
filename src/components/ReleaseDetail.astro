@@ -25,18 +25,21 @@ const neighbours = [
 ---
 
 <article class="relative isolate overflow-hidden">
-  <Image
-    src={cover}
-    alt=""
-    width={48}
-    quality={70}
-    format="webp"
-    loading="eager"
-    class="absolute inset-x-0 top-0 -z-20 h-[36rem] w-full scale-125 object-cover blur-3xl brightness-[.4] saturate-125"
-  />
-  <div class="from-penumbra absolute inset-x-0 top-0 -z-10 h-[36rem] bg-linear-to-t to-transparent"></div>
+  {/* Starts at the very top (under the transparent fixed header) and fades out with a mask,
+      so there is no visible edge at the top or bottom of the backdrop */}
+  <div class="absolute inset-x-0 top-0 -z-10 h-[52rem] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_25%,transparent)]">
+    <Image
+      src={cover}
+      alt=""
+      width={48}
+      quality={70}
+      format="webp"
+      loading="eager"
+      class="size-full scale-125 object-cover blur-3xl brightness-[.4] saturate-125"
+    />
+  </div>
 
-  <div class="wrap grid gap-10 pt-6 pb-16 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-14 md:pt-12">
+  <div class="wrap grid gap-10 pt-32 pb-16 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-14 md:pt-40">
     <Picture
       src={cover}
       alt={coverAlt[locale]}

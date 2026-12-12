@@ -19,10 +19,15 @@ interface Props {
    * Phones always use the bottom-right corner.
    */
   placement?: 'hero' | 'corner'
+  /**
+   * Without the flower the seeds rise from the bottom edge of the container, spread over
+   * its left half, as if carried in by the wind.
+   */
+  flower?: boolean
   class?: string
 }
 
-const { count = 48, placement = 'hero', class: className = '' } = Astro.props
+const { count = 48, placement = 'hero', flower = true, class: className = '' } = Astro.props
 
 // Colours of the v1 animation: lilac, magenta, rose
 const colours = ['#b962d6', '#dc5cba', '#dc4972']
@@ -49,6 +54,7 @@ const seeds = Array.from({ length: count }, () => {
     size: between(5, 9), // px width of the seed
     startX: between(-14, 14), // px around the head
     startY: between(-14, 14),
+    originX: between(0, 60), // % across the bottom edge, used when there is no flower
     duration,
     delay: -between(0, duration), // already in flight on load
     mx: tx * between(0.3, 0.55) + between(-6, 6),
@@ -65,22 +71,25 @@ const seeds = Array.from({ length: count }, () => {
   class:list={[
     'dandelion-drift pointer-events-none absolute inset-0 -z-[5] overflow-hidden',
     placement === 'corner' && 'is-corner',
+    !flower && 'no-flower',
     className,
   ]}
   aria-hidden="true"
 >
-  <svg class="bloom absolute" viewBox="0 0 311.02 401.42">
-    {spokes.map(([x1, y1, x2, y2, w, cx, cy, r], i) => (
-      <g fill={colours[i % 3]} stroke={colours[i % 3]}>
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke-width={w} />
-        <circle cx={cx} cy={cy} r={r} stroke="none" />
+  {flower && (
+    <svg class="bloom absolute" viewBox="0 0 311.02 401.42">
+      {spokes.map(([x1, y1, x2, y2, w, cx, cy, r], i) => (
+        <g fill={colours[i % 3]} stroke={colours[i % 3]}>
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke-width={w} />
+          <circle cx={cx} cy={cy} r={r} stroke="none" />
+        </g>
+      ))}
+      <g transform="translate(-4.01 -2)" fill="#8a4fd0">
+        <path d={head} />
+        <path d={stem} />
       </g>
-    ))}
-    <g transform="translate(-4.01 -2)" fill="#8a4fd0">
-      <path d={head} />
-      <path d={stem} />
-    </g>
-  </svg>
+    </svg>
+  )}
 
   {seeds.map((s) => (
     <svg
@@ -91,6 +100,7 @@ const seeds = Array.from({ length: count }, () => {
       style={[
         `color:${s.colour}`,
         `--sx:${s.startX.toFixed(1)}px`,
+        `--ox:${s.originX.toFixed(1)}%`,
         `--sy:${s.startY.toFixed(1)}px`,
         `--d:${s.duration.toFixed(2)}s`,
         `--delay:${s.delay.toFixed(2)}s`,
@@ -171,6 +181,14 @@ const seeds = Array.from({ length: count }, () => {
       transform: translate(calc(var(--tx) * var(--dir)), var(--ty)) rotate(var(--r1));
       opacity: 0;
     }
+  }
+  /* No flower: seeds come in from below the bottom edge and always drift up and right */
+  .no-flower {
+    --dir: 1;
+  }
+  .no-flower .drift-seed {
+    left: calc(var(--ox) + var(--sx));
+    bottom: calc(-2.5rem + var(--sy));
   }
   @media (max-width: 47.99rem) {
     /* Fewer seeds on phones */

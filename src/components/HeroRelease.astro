@@ -19,7 +19,10 @@ const { title, cover, coverAlt, date, tracks, links } = release.data
 const href = releasePath(release.id, locale)
 ---
 
-<section class="relative isolate flex min-h-svh items-end overflow-hidden" aria-labelledby="hero-title">
+<section
+  class="relative isolate flex min-h-svh items-center overflow-hidden md:min-h-[min(100svh,62rem)]"
+  aria-labelledby="hero-title"
+>
   {/* A 48px copy of the cover, blurred and scaled up: the whole background costs ~1 KB */}
   <Image
     src={cover}
@@ -31,10 +34,10 @@ const href = releasePath(release.id, locale)
     class="absolute inset-0 -z-20 size-full scale-125 object-cover blur-3xl brightness-[.45] saturate-125"
   />
   <div class="from-penumbra absolute inset-0 -z-10 bg-linear-to-t from-[6%] to-transparent to-55%"></div>
-  <DandelionDrift />
+  <DandelionDrift flower={false} />
   <Seeds />
 
-  <div class="wrap grid gap-8 pt-28 pb-16 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-10 md:pb-20">
+  <div class="wrap grid gap-8 pt-32 pb-16 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-12 md:pt-36 md:pb-20">
     <a href={href} class="order-first block w-full max-w-72 md:order-last md:max-w-104 md:justify-self-end">
       <Picture
         src={cover}

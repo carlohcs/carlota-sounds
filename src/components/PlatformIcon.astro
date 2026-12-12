@@ -1,0 +1,25 @@
+---
+/** Brand icon as inline SVG (Simple Icons, CC0). Rendered at build time, no JS. */
+import { siApplemusic, siDeezer, siInstagram, siSpotify, siYoutube, siYoutubemusic } from 'simple-icons'
+import type { PlatformId } from '@/data/site'
+
+interface Props {
+  id: PlatformId
+  class?: string
+}
+
+const icons = {
+  spotify: siSpotify,
+  appleMusic: siApplemusic,
+  deezer: siDeezer,
+  youtubeMusic: siYoutubemusic,
+  youtube: siYoutube,
+  instagram: siInstagram,
+} satisfies Record<PlatformId, { path: string }>
+
+const { id, class: className = 'size-5' } = Astro.props
+---
+
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={className}>
+  <path d={icons[id].path}></path>
+</svg>
