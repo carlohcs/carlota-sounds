@@ -19,6 +19,11 @@ export const ui = {
     'footer.listen': 'Ouça onde estiver',
     'placeholder.title': 'Novo site em construção',
     'placeholder.body': 'Enquanto isso, as músicas estão em todas as plataformas.',
+    'release.single': 'Single',
+    'release.ep': 'EP',
+    'release.album': 'Álbum',
+    'release.cover': 'Cover',
+    'release.with': 'com',
   },
   en: {
     'site.tagline': 'A reflection of sounds',
@@ -32,6 +37,11 @@ export const ui = {
     'footer.listen': 'Listen wherever you are',
     'placeholder.title': 'New site on the way',
     'placeholder.body': 'Meanwhile, the music is on every platform.',
+    'release.single': 'Single',
+    'release.ep': 'EP',
+    'release.album': 'Album',
+    'release.cover': 'Cover',
+    'release.with': 'with',
   },
 } as const satisfies Record<Locale, Record<string, string>>
 
