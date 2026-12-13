@@ -3,6 +3,7 @@ import HeroRelease from '@/components/HeroRelease.astro'
 import ReleaseCard from '@/components/ReleaseCard.astro'
 import About from '@/components/About.astro'
 import VideoCarousel from '@/components/VideoCarousel.astro'
+import ReelsCarousel from '@/components/ReelsCarousel.astro'
 import { getFeaturedRelease, getReleases } from '@/lib/releases'
 import { site } from '@/data/site'
 import { toLocale, useTranslations } from '@/i18n/ui'
@@ -30,5 +31,7 @@ const [featured, releases] = await Promise.all([getFeaturedRelease(), getRelease
 </section>
 
 <VideoCarousel />
+
+<ReelsCarousel />
 
 <About />

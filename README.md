@@ -24,7 +24,7 @@ Site oficial do **Carlota Sounds**, o projeto instrumental de Carlos Henrique, p
 
 | Página | Endereço | Conteúdo |
 |---|---|---|
-| Home | `/` e `/en` | Lançamento em destaque, grade de lançamentos, carrossel de vídeos, seção Sobre com galeria de fotos |
+| Home | `/` e `/en` | Lançamento em destaque, grade de lançamentos, carrossel de vídeos, reels do Instagram, seção Sobre com galeria de fotos |
 | Música | `/musicas/<slug>` e `/en/music/<slug>` | Capa, player do Spotify, links das plataformas, vídeos, faixas e navegação entre lançamentos |
 | Links | `/links` e `/en/links` | Página de uma coluna para a bio do Instagram |
 | 404 | qualquer endereço inexistente | Página de erro em português e inglês |
@@ -56,6 +56,7 @@ Variáveis de ambiente são opcionais. Para usá-las localmente, copie `.env.exa
 | Variável | Para que serve | Sem ela |
 |---|---|---|
 | `YOUTUBE_API_KEY` | Lê a playlist inteira do YouTube e ordena por data | Usa o RSS (só os 15 primeiros da playlist) |
+| `INSTAGRAM_ACCESS_TOKEN` | Lista os últimos reels automaticamente | Usa a lista manual em `src/data/reels.ts` |
 
 ## Tarefas do dia a dia
 
@@ -111,6 +112,15 @@ Ao clicar, a foto abre ampliada num carrossel (até 1280px, sem ampliar além do
 | Paleta de cores e fontes | `src/styles/global.css` (`@theme`) |
 
 O teste `ui dictionary` falha se uma chave existir em um idioma e faltar no outro.
+
+### Reels do Instagram
+
+A home mostra os últimos reels num carrossel, logo depois dos vídeos. Cada card é um link para o reel no Instagram (abre em nova guia). O script de incorporação do Instagram não é carregado, para o site continuar rápido. Sem reels, a seção não aparece.
+
+Há duas formas de alimentar a seção:
+
+1. **Lista manual (sem configurar nada):** edite `src/data/reels.ts`. Para cada reel, coloque o link (no Instagram: ⋯ → Copiar link), uma legenda curta e, se quiser, uma capa vertical salva em `src/assets/reels/`.
+2. **Automático:** com a variável `INSTAGRAM_ACCESS_TOKEN`, o build busca os 12 reels mais recentes pela API do Instagram, já com capa, legenda e data. Requer conta profissional (criador ou empresa) e um token de longa duração criado num app da Meta (developers.facebook.com → criar app → "Instagram" → API com login do Instagram). O token vale 60 dias e precisa ser renovado. Se a API falhar, o site usa a lista manual.
 
 ### Imagem de compartilhamento
 

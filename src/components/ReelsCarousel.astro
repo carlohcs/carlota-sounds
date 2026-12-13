@@ -1,0 +1,110 @@
+---
+/**
+ * Latest Instagram reels in a horizontal carousel. Each card is a link to the reel on Instagram
+ * (opens in a new tab); no Instagram embed script is loaded, so the page stays fast.
+ * Source: the Instagram API when INSTAGRAM_ACCESS_TOKEN is set, otherwise src/data/reels.ts.
+ * Hidden when there are no reels.
+ */
+import { Image } from 'astro:assets'
+import Carousel from '@/components/Carousel.astro'
+import PlatformIcon from '@/components/PlatformIcon.astro'
+import { reels as manualReels } from '@/data/reels'
+import { platforms } from '@/data/site'
+import { getReels } from '@/lib/instagram'
+import { linkAttrs } from '@/lib/links'
+import { formatDate, toLocale, useTranslations } from '@/i18n/ui'
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const reels = await getReels(manualReels)
+const profile = platforms.find((p) => p.id === 'instagram')!.url
+const play = 'M8 5.5v13l11-6.5z'
+---
+
+{reels.length > 0 && (
+  <section id="reels" class="wrap py-20" aria-labelledby="reels-title">
+    <Carousel label={t('reels.list')} prevLabel={t('reels.prev')} nextLabel={t('reels.next')}>
+      <Fragment slot="header">
+        <h2 id="reels-title" class="font-script mb-2 text-[clamp(2.4rem,6vw,3.5rem)] leading-none">
+          {t('reels.title')}
+        </h2>
+        <p class="text-fog max-w-xl">{t('reels.lede')}</p>
+      </Fragment>
+      {reels.map((reel) => (
+        <li class="w-[60%] shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)]">
+          <a
+            href={reel.url}
+            {...linkAttrs(reel.url)}
+            aria-label={`${t('reels.watch')}: ${reel.caption || t('reels.title')}`}
+            class="reel group bg-penumbra-2 relative mb-3 block aspect-[9/16] overflow-hidden rounded-[3px]"
+          >
+            {typeof reel.thumbnail === 'string' ? (
+              <img
+                src={reel.thumbnail}
+                alt=""
+                width="360"
+                height="640"
+                loading="lazy"
+                decoding="async"
+                referrerpolicy="no-referrer"
+                class="reel-img size-full object-cover"
+              />
+            ) : reel.thumbnail ? (
+              <Image
+                src={reel.thumbnail}
+                alt=""
+                widths={[240, 360, 480]}
+                sizes="(min-width: 64rem) 16rem, (min-width: 40rem) 30vw, 60vw"
+                format="webp"
+                loading="lazy"
+                class="reel-img size-full object-cover"
+              />
+            ) : (
+              <span class="text-petal/40 grid size-full place-items-center" aria-hidden="true">
+                <PlatformIcon id="instagram" class="size-12" />
+              </span>
+            )}
+            <span class="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="bg-penumbra/60 text-petal size-12 rounded-full p-3 backdrop-blur-sm">
+                <path fill="currentColor" d={play} />
+              </svg>
+            </span>
+          </a>
+          {reel.caption && <p class="line-clamp-2 font-medium">{reel.caption}</p>}
+          {reel.published && (
+            <p class="text-fog text-sm">
+              <time datetime={reel.published.toISOString().slice(0, 10)}>{formatDate(reel.published, locale)}</time>
+            </p>
+          )}
+        </li>
+      ))}
+    </Carousel>
+
+    <a href={profile} {...linkAttrs(profile)} class="btn btn-primary mt-8">
+      <PlatformIcon id="instagram" class="size-4" />
+      {t('reels.follow')}
+    </a>
+  </section>
+)}
+
+<style>
+  .reel-img {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1),
+      filter 0.4s ease;
+  }
+  .reel:hover .reel-img,
+  .reel:focus-visible .reel-img {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reel-img {
+      transition: none;
+    }
+    .reel:hover .reel-img,
+    .reel:focus-visible .reel-img {
+      transform: none;
+    }
+  }
+</style>
