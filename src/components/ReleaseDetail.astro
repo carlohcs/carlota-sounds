@@ -31,9 +31,10 @@ const neighbours = [
 ---
 
 <article class="relative isolate overflow-hidden">
-  {/* Starts at the very top (under the transparent fixed header) and fades out with a mask,
-      so there is no visible edge at the top or bottom of the backdrop */}
-  <div class="absolute inset-x-0 top-0 -z-10 h-[52rem] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_25%,transparent)]">
+  {/* Starts at the very top (under the transparent fixed header) and fades out with a mask.
+      Capped at the article's own height, so on short pages the fade still completes before
+      the article ends instead of being cut into a visible band. */}
+  <div class="absolute inset-x-0 top-0 -z-10 h-full max-h-[52rem] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_25%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_25%,transparent)]">
     <Image
       src={cover}
       alt=""
