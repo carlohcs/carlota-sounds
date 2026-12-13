@@ -53,7 +53,10 @@ export async function homeJsonLd(locale: Locale) {
     websiteJsonLd({ url: site.url, name: site.name, inLanguage: ['pt-BR', 'en'] }),
     artistJsonLd(siteArtist(locale), {
       member: site.author,
-      genre: locale === 'en' ? ['Lo-fi', 'Chillout', 'Instrumental', 'Ambient'] : ['Lo-fi', 'Chillout', 'Instrumental', 'Ambiente'],
+      genre:
+        locale === 'en'
+          ? ['Lo-fi', 'Chillout', 'Instrumental', 'Ambient']
+          : ['Lo-fi', 'Chillout', 'Instrumental', 'Ambiente'],
       foundingLocation: locale === 'en' ? 'Brazil' : 'Brasil',
       albums: releases.map((r) => ({ name: r.data.title, url: new URL(releasePath(r.id, locale), site.url).href })),
     }),
