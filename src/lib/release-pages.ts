@@ -1,10 +1,10 @@
 import { getImage } from 'astro:assets'
 import { platforms, site } from '@/data/site'
-import { formatDate, htmlLang, releasePath, useTranslations, type Locale } from '@/i18n/ui'
+import { formatDate, htmlLang, localizePath, releasePath, useTranslations, type Locale } from '@/i18n/ui'
 import { describeRelease, joinNames, lowerFirstWord } from '@/lib/format'
 import { releasePlatformLinks } from '@/lib/platforms'
 import { getReleases, type Release } from '@/lib/releases'
-import { artistJsonLd, releaseJsonLd } from '@/lib/structured-data'
+import { artistJsonLd, breadcrumbJsonLd, releaseJsonLd, websiteJsonLd } from '@/lib/structured-data'
 
 /** One page per release, with its newer and older neighbours for navigation. */
 export async function getReleaseStaticPaths() {
@@ -25,8 +25,8 @@ export function releaseDescription(release: Release, locale: Locale) {
     t('list.and'),
   )
   return locale === 'en'
-    ? `${title}: ${kind} by ${site.name}, released on ${formatDate(date, locale)}. Listen on ${where}.`
-    : `${title}: ${kind} de ${site.name}, lançado em ${formatDate(date, locale)}. Ouça no ${where}.`
+    ? `${title}: instrumental ${kind} by ${site.name}, Brazilian guitarist Carlos Henrique, released on ${formatDate(date, locale)}. Listen on ${where}.`
+    : `${title}: ${kind} instrumental de ${site.name}, do guitarrista brasileiro Carlos Henrique, lançado em ${formatDate(date, locale)}. Ouça no ${where}.`
 }
 
 /** 1000px JPEG of the cover for link previews (og:image). */
@@ -46,16 +46,35 @@ export function siteArtist(locale: Locale) {
   }
 }
 
-export function homeJsonLd(locale: Locale) {
-  return artistJsonLd(siteArtist(locale))
+/** Home page: the site and the artist with genre, origin and every release. */
+export async function homeJsonLd(locale: Locale) {
+  const releases = await getReleases()
+  return [
+    websiteJsonLd({ url: site.url, name: site.name, inLanguage: ['pt-BR', 'en'] }),
+    artistJsonLd(siteArtist(locale), {
+      member: site.author,
+      genre: locale === 'en' ? ['Instrumental', 'Guitar', 'Ambient'] : ['Instrumental', 'Guitarra', 'Ambiente'],
+      foundingLocation: locale === 'en' ? 'Brazil' : 'Brasil',
+      albums: releases.map((r) => ({ name: r.data.title, url: new URL(releasePath(r.id, locale), site.url).href })),
+    }),
+  ]
 }
 
 /** MusicAlbum data for a release page; `ogImage` is the page's preview image path. */
 export function releasePageJsonLd(release: Release, locale: Locale, ogImage: string) {
-  return releaseJsonLd(release.data, {
-    url: new URL(releasePath(release.id, locale), site.url).href,
-    image: new URL(ogImage, site.url).href,
-    artist: siteArtist(locale),
-    inLanguage: htmlLang[locale],
-  })
+  const url = new URL(releasePath(release.id, locale), site.url).href
+  const t = useTranslations(locale)
+  return [
+    releaseJsonLd(release.data, {
+      url,
+      image: new URL(ogImage, site.url).href,
+      artist: siteArtist(locale),
+      inLanguage: htmlLang[locale],
+    }),
+    breadcrumbJsonLd([
+      { name: t('nav.homeCrumb'), url: new URL(localizePath('/', locale), site.url).href },
+      { name: t('nav.releases'), url: new URL(`${localizePath('/', locale)}#lancamentos`, site.url).href },
+      { name: release.data.title, url },
+    ]),
+  ]
 }

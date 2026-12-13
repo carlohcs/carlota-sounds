@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { artistJsonLd, isoDuration, releaseJsonLd, toJsonLdScript } from './structured-data'
+import {
+  artistJsonLd,
+  breadcrumbJsonLd,
+  isoDuration,
+  releaseJsonLd,
+  toJsonLdScript,
+  websiteJsonLd,
+} from './structured-data'
 
 const artist = {
   name: 'Carlota Sounds',
@@ -77,5 +84,40 @@ describe('releaseJsonLd', () => {
 describe('toJsonLdScript', () => {
   it('escapes "<" so the JSON cannot close the script tag', () => {
     expect(toJsonLdScript({ name: '</script><script>alert(1)' })).not.toContain('</script>')
+  })
+})
+
+describe('artist extras, website and breadcrumbs', () => {
+  it('adds genre, origin, member and albums to the artist', () => {
+    const data = artistJsonLd(artist, {
+      genre: ['Instrumental'],
+      foundingLocation: 'Brasil',
+      member: 'Carlos Henrique',
+      albums: [{ name: 'Ethereal', url: 'https://carlota-sounds.art/musicas/ethereal' }],
+    })
+    expect(data.genre).toEqual(['Instrumental'])
+    expect(data.foundingLocation).toEqual({ '@type': 'Place', name: 'Brasil' })
+    expect(data.member).toEqual({ '@type': 'Person', name: 'Carlos Henrique' })
+    expect(data.album?.[0]).toEqual({
+      '@type': 'MusicAlbum',
+      name: 'Ethereal',
+      url: 'https://carlota-sounds.art/musicas/ethereal',
+    })
+  })
+
+  it('links the website to the artist and numbers breadcrumb items', () => {
+    expect(
+      websiteJsonLd({ url: 'https://carlota-sounds.art', name: 'Carlota Sounds', inLanguage: ['pt-BR'] }).publisher,
+    ).toEqual({
+      '@id': 'https://carlota-sounds.art/#artist',
+    })
+    const crumbs = breadcrumbJsonLd([
+      { name: 'Início', url: 'https://carlota-sounds.art/' },
+      { name: 'Ethereal', url: 'https://carlota-sounds.art/musicas/ethereal' },
+    ])
+    expect(crumbs.itemListElement.map((i) => [i.position, i.name])).toEqual([
+      [1, 'Início'],
+      [2, 'Ethereal'],
+    ])
   })
 })

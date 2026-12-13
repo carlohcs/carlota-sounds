@@ -22,6 +22,14 @@ const { release, newer, older } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const { title, cover, coverAlt, date, tracks, links } = release.data
+const total = totalDuration(tracks.map((tr) => tr.duration))
+const trackInfo =
+  tracks.length > 1
+    ? t('release.manyTracks').replace('{n}', String(tracks.length)).replace('{duration}', total)
+    : t('release.oneTrack').replace('{duration}', total)
+const about = t('release.about')
+  .replace('{kind}', release.data.isCover ? t('release.cover') : t(`release.${release.data.type}`))
+  .replace('{tracks}', trackInfo)
 // Catalog IDs first; otherwise new clips in the playlist feed are matched by title
 const videos = releaseVideos(release.data, await getPlaylistVideos(site.youtube.playlistId))
 const neighbours = [
@@ -65,10 +73,11 @@ const neighbours = [
         {t('release.all')}
       </a>
       <h1 class="font-script mb-3 text-[clamp(3.5rem,10vw,6.5rem)] leading-[.9]">{title}</h1>
-      <p class="text-fog mb-8">
+      <p class="text-fog mb-3">
         {describeRelease(release.data, t)}. {t('release.released')}{' '}
         <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, locale)}</time>.
       </p>
+      <p class="text-fog/90 mb-8 max-w-xl text-[0.9375rem]">{about}</p>
       <div class="mb-5 flex flex-wrap items-center gap-3">
         <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />
         <ShareButton url={new URL(releasePath(release.id, locale), site.url).href} title={title} />

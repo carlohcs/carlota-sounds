@@ -4,6 +4,6 @@ import Home from '@/components/Home.astro'
 import { homeJsonLd } from '@/lib/release-pages'
 ---
 
-<Base jsonLd={homeJsonLd('en')}>
+<Base jsonLd={await homeJsonLd('en')}>
   <Home />
 </Base>

@@ -32,7 +32,7 @@ const {
 } = Astro.props
 
 const abs = (path: string) => new URL(path, site.url).href
-// Same format as v1: "A reflection of sounds | Carlota Sounds"
+// Same format as v1 (user's choice): "A reflection of sounds | Carlota Sounds"
 const fullTitle = `${title ?? t('site.tagline')} | ${site.name}`
 ---
 
@@ -74,7 +74,9 @@ const fullTitle = `${title ?? t('site.tagline')} | ${site.name}`
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={site.twitter} />
     <meta name="twitter:image" content={abs(ogImage)} />
-    {jsonLd && <script type="application/ld+json" set:html={toJsonLdScript(jsonLd)} />}
+    {(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map((data) => (
+      <script type="application/ld+json" set:html={toJsonLdScript(data)} />
+    ))}
     <slot name="head" />
   </head>
   <body class="grain">

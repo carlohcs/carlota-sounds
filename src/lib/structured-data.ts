@@ -13,6 +13,16 @@ type Release = {
 
 type Artist = { name: string; url: string; image: string; description: string; sameAs: string[] }
 
+type ArtistExtras = {
+  /** Person behind the project */
+  member?: string
+  genre?: string[]
+  foundingLocation?: string
+  /** Releases as { name, url } for the album list */
+  albums?: { name: string; url: string }[]
+  inLanguage?: string
+}
+
 /** "4:26" -> "PT4M26S" (ISO 8601 duration) */
 export function isoDuration(duration: string): string {
   const [m, s] = duration.split(':').map(Number)
@@ -21,7 +31,7 @@ export function isoDuration(duration: string): string {
 
 const releaseType = { single: 'SingleRelease', ep: 'EPRelease', album: 'AlbumRelease' } as const
 
-export function artistJsonLd(artist: Artist) {
+export function artistJsonLd(artist: Artist, extras: ArtistExtras = {}) {
   return {
     '@context': 'https://schema.org',
     '@type': 'MusicGroup',
@@ -31,6 +41,41 @@ export function artistJsonLd(artist: Artist) {
     image: artist.image,
     description: artist.description,
     sameAs: artist.sameAs,
+    ...(extras.genre && { genre: extras.genre }),
+    ...(extras.foundingLocation && {
+      foundingLocation: { '@type': 'Place', name: extras.foundingLocation },
+    }),
+    ...(extras.member && { member: { '@type': 'Person', name: extras.member } }),
+    ...(extras.albums?.length && {
+      album: extras.albums.map((a) => ({ '@type': 'MusicAlbum', name: a.name, url: a.url })),
+    }),
+  }
+}
+
+/** The site itself, so search engines tie the domain and its languages to the artist. */
+export function websiteJsonLd(opts: { url: string; name: string; inLanguage: string[] }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${opts.url}/#website`,
+    url: opts.url,
+    name: opts.name,
+    inLanguage: opts.inLanguage,
+    publisher: { '@id': `${opts.url}/#artist` },
+  }
+}
+
+/** Home > Release breadcrumb, shown by Google instead of the raw URL. */
+export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: item.url,
+    })),
   }
 }
 
