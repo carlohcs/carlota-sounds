@@ -4,6 +4,8 @@ import Seeds from '@/components/Seeds.astro'
 import DandelionDrift from '@/components/DandelionDrift.astro'
 import SpotifyFacade from '@/components/SpotifyFacade.astro'
 import AlsoOn from '@/components/AlsoOn.astro'
+import ShareButton from '@/components/ShareButton.astro'
+import { site } from '@/data/site'
 import { describeRelease } from '@/lib/format'
 import { formatDate, releasePath, toLocale, useTranslations } from '@/i18n/ui'
 import type { Release } from '@/lib/releases'
@@ -59,7 +61,10 @@ const href = releasePath(release.id, locale)
           {title}
         </a>
       </h2>
-      <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} class="mb-5" />
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />
+        <ShareButton url={new URL(href, site.url).href} title={title} />
+      </div>
       <AlsoOn links={links} />
     </div>
   </div>
