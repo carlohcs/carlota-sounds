@@ -32,7 +32,8 @@ const {
 } = Astro.props
 
 const abs = (path: string) => new URL(path, site.url).href
-const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('site.tagline')}`
+// Same format as v1: "A reflection of sounds | Carlota Sounds"
+const fullTitle = `${title ?? t('site.tagline')} | ${site.name}`
 ---
 
 <!doctype html>
