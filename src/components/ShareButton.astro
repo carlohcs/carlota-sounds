@@ -1,8 +1,8 @@
 ---
 /**
  * Share button: opens the system share sheet where available (phones, some desktops) and
- * otherwise copies the link, confirming with "Link copied". It needs JS, so it stays hidden
- * until its script runs.
+ * otherwise copies the link, confirming with "Link copied". Rendered visible from the start:
+ * revealing it from JS made it wrap onto a new line on phones and shift the layout (CLS).
  */
 import { toLocale, useTranslations } from '@/i18n/ui'
 
@@ -20,7 +20,6 @@ const text = t('share.text').replace('{title}', title)
 
 <button
   type="button"
-  hidden
   data-share
   data-url={url}
   data-title={title}
@@ -48,7 +47,6 @@ const text = t('share.text').replace('{title}', title)
     const status = button.nextElementSibling as HTMLElement
     const original = label.textContent
     const { url = location.href, title = document.title, text = '', copied = '' } = button.dataset
-    button.hidden = false
 
     button.addEventListener('click', async () => {
       if (navigator.share) {

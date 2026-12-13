@@ -25,8 +25,8 @@ export function releaseDescription(release: Release, locale: Locale) {
     t('list.and'),
   )
   return locale === 'en'
-    ? `${title}: instrumental ${kind} by ${site.name}, Brazilian guitarist Carlos Henrique, released on ${formatDate(date, locale)}. Listen on ${where}.`
-    : `${title}: ${kind} instrumental de ${site.name}, do guitarrista brasileiro Carlos Henrique, lançado em ${formatDate(date, locale)}. Ouça no ${where}.`
+    ? `${title}: instrumental lo-fi ${kind} by ${site.name}, Brazilian musician Carlos Henrique, released on ${formatDate(date, locale)}. Listen on ${where}.`
+    : `${title}: ${kind} de lo-fi instrumental de ${site.name}, do músico brasileiro Carlos Henrique, lançado em ${formatDate(date, locale)}. Ouça no ${where}.`
 }
 
 /** 1000px JPEG of the cover for link previews (og:image). */
@@ -53,7 +53,7 @@ export async function homeJsonLd(locale: Locale) {
     websiteJsonLd({ url: site.url, name: site.name, inLanguage: ['pt-BR', 'en'] }),
     artistJsonLd(siteArtist(locale), {
       member: site.author,
-      genre: locale === 'en' ? ['Instrumental', 'Guitar', 'Ambient'] : ['Instrumental', 'Guitarra', 'Ambiente'],
+      genre: locale === 'en' ? ['Lo-fi', 'Chillout', 'Instrumental', 'Ambient'] : ['Lo-fi', 'Chillout', 'Instrumental', 'Ambiente'],
       foundingLocation: locale === 'en' ? 'Brazil' : 'Brasil',
       albums: releases.map((r) => ({ name: r.data.title, url: new URL(releasePath(r.id, locale), site.url).href })),
     }),

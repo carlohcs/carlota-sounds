@@ -79,6 +79,55 @@ const enabled = import.meta.env.PROD
       const idle = () =>
         'requestIdleCallback' in window ? requestIdleCallback(inject, { timeout: 4000 }) : setTimeout(inject, 2000)
       document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+      trackActions()
+    }
+
+    /**
+     * Named events for what matters on a music site, so GA4 shows real engagement instead of
+     * only page_view. Mark them as "key events" in GA4 (Admin → Events) to see conversions.
+     * - follow_click: Instagram / YouTube links (the growth goal)
+     * - listen_click: Spotify / Apple Music / Deezer / YouTube Music links and the Spotify play button
+     * - video_play: a YouTube facade was opened
+     * - share: the share button was used
+     */
+    const trackActions = () => {
+      const platformOf = (href) => {
+        const host = new URL(href, location.href).hostname.replace(/^www\./, '')
+        if (host.includes('instagram.com')) return ['follow_click', 'instagram']
+        if (host === 'youtube.com' && !/watch|playlist/.test(href)) return ['follow_click', 'youtube']
+        if (host.includes('spotify.com')) return ['listen_click', 'spotify']
+        if (host.includes('music.apple.com')) return ['listen_click', 'apple_music']
+        if (host.includes('deezer.com')) return ['listen_click', 'deezer']
+        if (host.includes('music.youtube.com')) return ['listen_click', 'youtube_music']
+        return null
+      }
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null
+          if (!target) return
+          const share = target.closest('[data-share]')
+          if (share) return gtag('event', 'share', { method: 'button', item_id: share.dataset.url })
+          const video = target.closest('lite-youtube')
+          if (video)
+            return gtag('event', 'video_play', {
+              video_id: video.getAttribute('videoid'),
+              video_title: video.getAttribute('title'),
+            })
+          const link = target.closest('a[href]')
+          const kind = link && platformOf(link.getAttribute('href'))
+          if (kind)
+            gtag('event', kind[0], {
+              platform: kind[1],
+              link_url: link.href,
+              page_section:
+                link.closest('section, footer, header')?.id ||
+                link.closest('footer, header')?.tagName.toLowerCase() ||
+                'page',
+            })
+        },
+        { capture: true },
+      )
     }
 
     const revoke = () => {

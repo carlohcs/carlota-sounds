@@ -5,6 +5,7 @@
  */
 import { Image, Picture } from 'astro:assets'
 import Logo from '@/components/Logo.astro'
+import PlatformIcon from '@/components/PlatformIcon.astro'
 import LangSwitch from '@/components/LangSwitch.astro'
 import DandelionDrift from '@/components/DandelionDrift.astro'
 import photo from '@/assets/artist/carlohcs.jpeg'
@@ -22,6 +23,9 @@ const [featured, [latestVideo]] = await Promise.all([
   getPlaylistVideos(site.youtube.playlistId, { limit: 1 }),
 ])
 const { title, cover, coverAlt, date, links } = featured.data
+const followIds = ['instagram', 'youtube'] as const
+const followLinks = followIds.map((id) => platforms.find((p) => p.id === id)!)
+const listenLinks = platforms.filter((p) => !(followIds as readonly string[]).includes(p.id))
 const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube')
 import { linkAttrs } from '@/lib/links'
 ---
@@ -99,14 +103,31 @@ import { linkAttrs } from '@/lib/links'
       </ul>
     </section>
 
+    <section class="w-full" aria-labelledby="links-follow">
+      <h2 id="links-follow" class="font-script mb-3 text-3xl leading-none">
+        {t('links.follow')}
+      </h2>
+      <ul class="grid grid-cols-2 gap-2">
+        {followLinks.map((p) => (
+          <li>
+            <a href={p.url} {...linkAttrs(p.url)} class="btn btn-primary w-full justify-center">
+              <PlatformIcon id={p.id} class="size-4" />
+              {t('links.followOn').replace('{name}', p.name)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <section class="w-full" aria-labelledby="links-listen">
       <h2 id="links-listen" class="font-script mb-3 text-3xl leading-none">
         {t('links.listen')}
       </h2>
       <ul class="flex flex-col gap-2">
-        {platforms.map((p) => (
+        {listenLinks.map((p) => (
           <li>
             <a href={p.url} {...linkAttrs(p.url)} class="btn btn-ghost bg-penumbra/40 w-full justify-center">
+              <PlatformIcon id={p.id} class="size-4" />
               {p.name}
             </a>
           </li>
