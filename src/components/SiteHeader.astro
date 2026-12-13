@@ -1,7 +1,7 @@
 ---
 /**
  * Fixed site header. At the top of the page it spans the content width with no background;
- * once the page scrolls it eases into a floating pill at 70% of that width (a subtle "zoom
+ * once the page scrolls it eases into a floating pill at 80% of that width (a subtle "zoom
  * out"), with a translucent background. The language switch lives in the footer. A sentinel + IntersectionObserver toggles the state; the motion
  * itself is a CSS transition, turned off for reduced motion.
  */
@@ -74,7 +74,7 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
     padding-top: 0.75rem;
   }
   .is-scrolled .nav-shell {
-    /* Phones: keep almost the full width so logo and links fit; larger screens: 70% */
+    /* Phones: keep almost the full width so logo and links fit; larger screens: 80% */
     width: calc(100% - 1.5rem);
     padding: 0.6rem 1.25rem 0.6rem 1.5rem;
     background-color: rgb(29 24 32 / 0.72);
@@ -85,7 +85,7 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
   }
   @media (min-width: 40rem) {
     .is-scrolled .nav-shell {
-      width: calc(var(--full) * 0.7);
+      width: calc(var(--full) * 0.8);
     }
   }
   .is-scrolled :global(.logo) {
