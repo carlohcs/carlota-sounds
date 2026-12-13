@@ -185,6 +185,10 @@ const seeds = Array.from({ length: count }, () => {
   /* No flower: seeds come in from below the bottom edge and always drift up and right */
   .no-flower {
     --dir: 1;
+    /* Seeds rise from below the bottom edge: fade them in over the last stretch so the edge of
+       the section never shows as a cut line */
+    mask-image: linear-gradient(to top, transparent, #000 18%);
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 18%);
   }
   .no-flower .drift-seed {
     left: calc(var(--ox) + var(--sx));
