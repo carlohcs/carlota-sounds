@@ -49,6 +49,10 @@ Lançamentos com mais de uma faixa podem ter um vídeo por faixa, com `youtube` 
 
 O `npm run build` valida todos os campos e aponta o arquivo e o campo com erro.
 
+## Galeria de fotos (seção Sobre)
+
+Coloque as fotos em `src/assets/gallery/` (jpg, png ou webp, de preferência no tamanho original). Elas aparecem na seção Sobre em ordem de nome de arquivo; use `01-`, `02-`… para definir a ordem. O build gera AVIF e WebP. Descreva cada foto em `src/data/gallery.ts` para leitores de tela. Com a pasta vazia, a galeria não aparece.
+
 ## Testes
 
 ```bash

@@ -50,8 +50,8 @@ export const ui = {
     'release.video': 'Vídeo',
     'release.videos': 'Vídeos',
     'about.body1':
-      'Carlota Sounds é o projeto instrumental de Carlos Henrique, produtor e guitarrista brasileiro. As músicas nascem da exploração dos instrumentos, com a voz como apoio, e passam pela solidão, pela euforia e pelas reflexões mais amplas.',
-    'about.body2': 'Que o reflexo destes sons esteja com você.',
+      'Produtor e artista brasileiro, Carlota Sounds é produto da expressão íntima do autor. É um trabalho em que se exploram os sentimentos mais profundos: desde a solidão, a euforia até as reflexões mais amplas. As músicas baseiam-se na exploração de instrumentos musicais, tendo como voz de suporte.',
+    'about.body2': 'Que o reflexo destes esteja com você.',
     'about.photoAlt': 'Carlos Henrique, o músico por trás do Carlota Sounds',
     'links.title': 'Links',
     'links.description': 'Ouça o Carlota Sounds no Spotify, Apple Music, Deezer e YouTube, e acompanhe no Instagram.',
@@ -102,8 +102,8 @@ export const ui = {
     'release.video': 'Video',
     'release.videos': 'Videos',
     'about.body1':
-      'Carlota Sounds is the instrumental project of Carlos Henrique, a Brazilian producer and guitarist. The songs grow out of exploring the instruments, with the voice as support, and move through loneliness, euphoria and wider reflections.',
-    'about.body2': 'May the reflection of these sounds be with you.',
+      'Brazilian producer and artist, Carlota Sounds is the product of the author’s intimate expression. It is a job in which the deepest feelings are explored: from loneliness, euphoria to the widest reflections. The songs are based on the exploration of musical instruments, using the voices as support.',
+    'about.body2': 'May the reflection of these be with you.',
     'about.photoAlt': 'Carlos Henrique, the musician behind Carlota Sounds',
     'links.title': 'Links',
     'links.description':
