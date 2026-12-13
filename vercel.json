@@ -11,7 +11,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "^\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT])"
+          "value": "\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT]).*"
         }
       ],
       "missing": [
@@ -29,7 +29,7 @@
         {
           "type": "header",
           "key": "accept-language",
-          "value": "^\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT])"
+          "value": "\\s*(?:[a-oq-zA-OQ-Z*]|[pP][^tT]).*"
         }
       ],
       "missing": [
