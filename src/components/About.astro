@@ -1,7 +1,8 @@
 ---
 import type { ImageMetadata } from 'astro'
-import { Picture } from 'astro:assets'
+import { getImage, Picture } from 'astro:assets'
 import Carousel from '@/components/Carousel.astro'
+import Lightbox from '@/components/Lightbox.astro'
 import photo from '@/assets/artist/carlohcs.jpeg'
 import { galleryAlt, galleryAltFallback } from '@/data/gallery'
 import { toLocale, useTranslations } from '@/i18n/ui'
@@ -13,12 +14,16 @@ const t = useTranslations(locale)
 const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/gallery/*.{jpg,jpeg,png,webp}', {
   eager: true,
 })
-const gallery = Object.entries(files)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, mod]) => {
-    const name = path.split('/').pop()!
-    return { src: mod.default, alt: (galleryAlt[name] ?? galleryAltFallback)[locale] }
-  })
+const gallery = await Promise.all(
+  Object.entries(files)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(async ([path, mod]) => {
+      const name = path.split('/').pop()!
+      // Larger copy for the lightbox (never upscaled)
+      const full = await getImage({ src: mod.default, width: Math.min(1280, mod.default.width), format: 'webp' })
+      return { src: mod.default, full: full.src, alt: (galleryAlt[name] ?? galleryAltFallback)[locale] }
+    }),
+)
 ---
 
 <section id="sobre" class="wrap py-20" aria-labelledby="about-title">
@@ -48,18 +53,72 @@ const gallery = Object.entries(files)
       </h3>
       {gallery.map((image) => (
         <li class="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
-          <Picture
-            src={image.src}
-            alt={image.alt}
-            formats={['avif', 'webp']}
-            widths={[320, 480, 640].filter((w) => w <= image.src.width)}
-            sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 45vw, 85vw"
-            loading="lazy"
-            decoding="async"
-            class="bg-penumbra-2 aspect-video w-full rounded-[3px] object-cover"
-          />
+          <a
+            href={image.full}
+            data-lightbox="gallery"
+            data-alt={image.alt}
+            aria-label={`${t('lightbox.open')}: ${image.alt}`}
+            class="photo group relative block overflow-hidden rounded-[3px]"
+          >
+            <Picture
+              src={image.src}
+              alt=""
+              formats={['avif', 'webp']}
+              widths={[320, 480, 640].filter((w) => w <= image.src.width)}
+              sizes="(min-width: 64rem) 23rem, (min-width: 40rem) 45vw, 85vw"
+              loading="lazy"
+              decoding="async"
+              class="photo-img bg-penumbra-2 aspect-video w-full object-cover"
+            />
+            <span class="photo-overlay pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="bg-penumbra/70 text-petal size-11 rounded-full p-2.5 backdrop-blur-sm">
+                <path
+                  d="M10.5 4a6.5 6.5 0 1 0 4.03 11.6l4.43 4.43 1.06-1.06-4.43-4.43A6.5 6.5 0 0 0 10.5 4Zm0 2.5v8m-4-4h8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+            </span>
+          </a>
         </li>
       ))}
     </Carousel>
   )}
+  {gallery.length > 0 && <Lightbox group="gallery" />}
 </section>
+
+<style>
+  .photo-img {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1),
+      filter 0.4s ease;
+  }
+  .photo-overlay {
+    opacity: 0;
+    background: linear-gradient(to top, rgb(29 24 32 / 0.55), transparent 60%);
+    transition: opacity 0.3s ease;
+  }
+  .photo:hover .photo-img,
+  .photo:focus-visible .photo-img {
+    transform: scale(1.04);
+    filter: brightness(1.08) saturate(1.05);
+  }
+  .photo:hover .photo-overlay,
+  .photo:focus-visible .photo-overlay {
+    opacity: 1;
+  }
+  .photo {
+    cursor: zoom-in;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .photo-img {
+      transition: none;
+    }
+    .photo:hover .photo-img,
+    .photo:focus-visible .photo-img {
+      transform: none;
+    }
+  }
+</style>
