@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { clearPlaylistCache, getPlaylistVideos, parseYouTubeFeed, playlistFeedUrl } from './youtube'
+import {
+  clearPlaylistCache,
+  fetchPlaylistFromApi,
+  getPlaylistVideos,
+  parseYouTubeFeed,
+  playlistFeedUrl,
+} from './youtube'
 
 // Trimmed copy of a real playlist feed: playlist order, not date order
 const feed = `<?xml version="1.0" encoding="UTF-8"?>
@@ -62,15 +68,15 @@ describe('parseYouTubeFeed', () => {
 describe('getPlaylistVideos', () => {
   it('requests the playlist feed and applies the limit', async () => {
     const fetcher = okFetch(feed)
-    const videos = await getPlaylistVideos('PL123', { limit: 2, fetcher })
+    const videos = await getPlaylistVideos('PL123', { limit: 2, fetcher, apiKey: '' })
     expect(fetcher).toHaveBeenCalledWith(playlistFeedUrl('PL123'), expect.anything())
     expect(videos.map((v) => v.id)).toEqual(['numericTitl', 'Ujm2Z3rFjPY'])
   })
 
   it('fetches once per playlist, even with different limits', async () => {
     const fetcher = okFetch(feed)
-    expect(await getPlaylistVideos('PL123', { fetcher })).toHaveLength(4)
-    expect(await getPlaylistVideos('PL123', { limit: 1, fetcher })).toHaveLength(1)
+    expect(await getPlaylistVideos('PL123', { fetcher, apiKey: '' })).toHaveLength(4)
+    expect(await getPlaylistVideos('PL123', { limit: 1, fetcher, apiKey: '' })).toHaveLength(1)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
@@ -81,9 +87,53 @@ describe('getPlaylistVideos', () => {
       throw new TypeError('fetch failed')
     }) as unknown as typeof fetch
 
-    expect(await getPlaylistVideos('PL404', { fetcher: notFound })).toEqual([])
-    expect(await getPlaylistVideos('PLoff', { fetcher: offline })).toEqual([])
+    expect(await getPlaylistVideos('PL404', { fetcher: notFound, apiKey: '' })).toEqual([])
+    expect(await getPlaylistVideos('PLoff', { fetcher: offline, apiKey: '' })).toEqual([])
     expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+})
+
+describe('YouTube Data API', () => {
+  const item = (id: string, title: string, publishedAt?: string) => ({
+    snippet: { title },
+    contentDetails: { videoId: id, ...(publishedAt && { videoPublishedAt: publishedAt }) },
+  })
+  const pages: Record<string, unknown> = {
+    first: {
+      nextPageToken: 'p2',
+      items: [item('lnNW-rn3Cxc', 'An Impasse', '2022-03-31T12:46:59Z'), item('privateVid1', 'Private video')],
+    },
+    p2: { items: [item('TM-GBjSvkqY', 'Little Wing - Jimi Hendrix', '2026-10-23T19:05:21Z')] },
+  }
+  const apiFetch = vi.fn(async (input: string | URL) => {
+    const token = new URL(String(input)).searchParams.get('pageToken') ?? 'first'
+    return Response.json(pages[token])
+  }) as unknown as typeof fetch
+
+  it('reads every page, skips videos without a publish date and sorts newest first', async () => {
+    const videos = await fetchPlaylistFromApi('PLx', 'key', 1000, apiFetch)
+    expect(videos.map((v) => v.id)).toEqual(['TM-GBjSvkqY', 'lnNW-rn3Cxc'])
+    const firstUrl = new URL(String((apiFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]))
+    expect(firstUrl.searchParams.get('playlistId')).toBe('PLx')
+    expect(firstUrl.searchParams.get('key')).toBe('key')
+  })
+
+  it('is used by getPlaylistVideos when a key is given', async () => {
+    const videos = await getPlaylistVideos('PLapi', { apiKey: 'key', fetcher: apiFetch })
+    expect(videos[0].title).toBe('Little Wing - Jimi Hendrix')
+  })
+
+  it('falls back to the RSS feed when the API fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetcher = vi.fn(async (input: string | URL) =>
+      String(input).includes('googleapis')
+        ? new Response('quota', { status: 403 })
+        : new Response(feed, { status: 200 }),
+    ) as unknown as typeof fetch
+    const videos = await getPlaylistVideos('PLfallback', { apiKey: 'key', fetcher })
+    expect(videos.map((v) => v.id)).toContain('lnNW-rn3Cxc')
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('falling back to RSS'))
     warn.mockRestore()
   })
 })

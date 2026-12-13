@@ -61,7 +61,16 @@ npm test   # Vitest: funções de src/lib e src/i18n
 
 ## Vídeos do YouTube
 
-A seção de vídeos lê, no build, o RSS da playlist configurada em `src/data/site.ts` (`youtube.playlistId`) e mostra os 6 vídeos mais recentes. Se o YouTube estiver fora do ar, o build continua e a seção não aparece.
+A seção de vídeos lê, no build, a playlist configurada em `src/data/site.ts` (`youtube.playlistId`) e mostra os 15 vídeos mais recentes por data de publicação. Se o YouTube estiver fora do ar, o build continua e a seção não aparece.
+
+**Chave da API do YouTube (recomendado).** Sem chave, o site usa o RSS da playlist, que só traz os **15 primeiros na ordem da playlist**. Vídeos adicionados no fim de uma playlist grande (como "Little Wing") ficam de fora. Com a chave, o build lê a playlist inteira e ordena por data. Para criar (gratuito; cada build usa ~1 das 10.000 unidades diárias):
+
+1. Google Cloud Console → criar um projeto → APIs e serviços → ativar **YouTube Data API v3**.
+2. Credenciais → Criar credenciais → Chave de API. Em "Restrições de API", limite a chave à YouTube Data API v3.
+3. Na Vercel: Project Settings → Environment Variables → `YOUTUBE_API_KEY` (Production e Preview).
+4. Localmente: copie `.env.example` para `.env` e preencha `YOUTUBE_API_KEY`.
+
+Se a API falhar (chave inválida, cota), o build volta para o RSS sozinho.
 
 Para os vídeos novos aparecerem sem precisar de commit, o workflow `.github/workflows/rebuild-daily.yml` dispara um novo deploy todo dia às 06:17 (Brasília). Configuração única:
 
