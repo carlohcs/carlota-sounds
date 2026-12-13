@@ -40,13 +40,13 @@ const href = releasePath(release.id, locale)
   <Seeds />
 
   <div class="wrap grid gap-8 pt-32 pb-16 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-12 md:pt-36 md:pb-20">
-    <a href={href} class="order-first block w-full max-w-72 md:order-last md:max-w-104 md:justify-self-end">
+    <a href={href} class="order-first block w-full md:order-last md:max-w-104 md:justify-self-end">
       <Picture
         src={cover}
         alt={coverAlt[locale]}
         formats={['avif', 'webp']}
-        widths={[288, 416, 576, 832]}
-        sizes="(min-width: 48rem) 26rem, 18rem"
+        widths={[360, 416, 640, 832]}
+        sizes="(min-width: 48rem) 26rem, calc(100vw - 3rem)"
         loading="eager"
         fetchpriority="high"
         class="aspect-square w-full rounded-[3px] object-cover shadow-[0_40px_80px_-30px_rgb(0_0_0/.7)]"

@@ -43,7 +43,7 @@ const arrow = 'M9.5 5.5 16 12l-6.5 6.5'
   <ul
     data-carousel-track
     aria-label={label}
-    class="carousel-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-4"
+    class="carousel-track -mx-1 flex snap-x snap-mandatory scroll-px-1 gap-5 overflow-x-auto px-1 pb-4"
   >
     <slot />
   </ul>
@@ -56,11 +56,13 @@ const arrow = 'M9.5 5.5 16 12l-6.5 6.5'
     if (!track || !controls) continue
     const [prev, next] = controls.querySelectorAll('button')
 
+    // Tolerance for sub-pixel scroll positions and snap alignment
+    const EDGE = 8
     const update = () => {
-      const max = track.scrollWidth - track.clientWidth - 2
-      prev.disabled = track.scrollLeft <= 2
-      next.disabled = track.scrollLeft >= max
-      controls.hidden = max <= 0 // everything fits, nothing to page through
+      const max = track.scrollWidth - track.clientWidth
+      prev.disabled = track.scrollLeft <= EDGE
+      next.disabled = track.scrollLeft >= max - EDGE
+      controls.hidden = max <= EDGE // everything fits, nothing to page through
     }
 
     for (const button of [prev, next]) {
@@ -84,6 +86,7 @@ const arrow = 'M9.5 5.5 16 12l-6.5 6.5'
       { passive: true },
     )
     new ResizeObserver(update).observe(track)
+    track.addEventListener('scrollend', update)
     update()
   }
 </script>
