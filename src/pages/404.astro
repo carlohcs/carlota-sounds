@@ -1,36 +1,64 @@
 ---
 /**
- * One 404 for the whole site (Vercel serves dist/404.html for any missing path), so it speaks
- * both languages. Not indexed and left out of the sitemap.
+ * One 404 for the whole site (Vercel serves dist/404.html for any missing path). It carries the
+ * message in both languages but shows only one: an inline script in <head> picks it before the
+ * first paint, from the path (/en/…), then the `lang` cookie, then the browser language — the
+ * same rules as the Accept-Language redirect. Without JS it shows Portuguese.
+ * Not indexed and left out of the sitemap.
  */
 import Base from '@/layouts/Base.astro'
 import Seeds from '@/components/Seeds.astro'
-import { localizePath, useTranslations } from '@/i18n/ui'
+import { localizePath, useTranslations, type Locale } from '@/i18n/ui'
 
+const blocks: { locale: Locale; lang: string }[] = [
+  { locale: 'pt-br', lang: 'pt-BR' },
+  { locale: 'en', lang: 'en' },
+]
 const pt = useTranslations('pt-br')
-const en = useTranslations('en')
 ---
 
 <Base title={pt('notFound.title')} description={pt('notFound.body')}>
-  <meta slot="head" name="robots" content="noindex" />
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+    <script is:inline>
+      ;(() => {
+        const cookie = document.cookie.match(/(?:^|;\s*)lang=([^;]+)/)?.[1]
+        const en =
+          /^\/en(\/|$)/.test(location.pathname) ||
+          cookie === 'en' ||
+          (!cookie && !/^pt\b/i.test(navigator.language || ''))
+        if (en) {
+          document.documentElement.classList.add('nf-en')
+          document.documentElement.lang = 'en'
+          document.title = 'Page not found | Carlota Sounds'
+        }
+      })()
+    </script>
+  </Fragment>
   <section class="relative isolate overflow-hidden">
     <Seeds />
-    <div class="wrap grid min-h-[80svh] content-center gap-10 pt-36 pb-16">
-      <div>
-        <p class="text-fog mb-2 font-medium">404</p>
-        <h1 class="font-script mb-4 text-[clamp(3.5rem,10vw,6.5rem)] leading-[.9]">{pt('notFound.title')}</h1>
-        <p class="text-fog mb-8 max-w-xl">{pt('notFound.body')}</p>
-        <a href={localizePath('/', 'pt-br')} class="btn btn-primary">
-          {pt('notFound.home')}
-        </a>
-      </div>
-      <div lang="en" class="border-fog/15 border-t pt-8">
-        <p class="font-script mb-2 text-4xl leading-none">{en('notFound.title')}</p>
-        <p class="text-fog mb-6 max-w-xl">{en('notFound.body')}</p>
-        <a href={localizePath('/', 'en')} class="btn btn-ghost">
-          {en('notFound.home')}
-        </a>
-      </div>
+    <div class="wrap grid min-h-[80svh] content-center pt-36 pb-16">
+      {blocks.map(({ locale, lang }) => {
+        const t = useTranslations(locale)
+        return (
+          <div lang={lang} class:list={['nf-block', `nf-${locale}`]}>
+            <p class="text-fog mb-2 font-medium">404</p>
+            <h1 class="font-script mb-4 text-[clamp(3.5rem,10vw,6.5rem)] leading-[.9]">{t('notFound.title')}</h1>
+            <p class="text-fog mb-8 max-w-xl">{t('notFound.body')}</p>
+            <a href={localizePath('/', locale)} class="btn btn-primary">
+              {t('notFound.home')}
+            </a>
+          </div>
+        )
+      })}
     </div>
   </section>
 </Base>
+
+<style is:global>
+  /* Portuguese by default; the head script switches to English before paint */
+  .nf-en .nf-pt-br,
+  html:not(.nf-en) .nf-en {
+    display: none;
+  }
+</style>

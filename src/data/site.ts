@@ -11,7 +11,6 @@ export const site = {
   youtube: {
     /** Videoclip playlist, read at build time (Data API with a key, otherwise RSS) */
     playlistId: 'PLcWt3yyIBm1Ebd_8c_KukAIFVPDYYReV1',
-    playlistUrl: 'https://www.youtube.com/playlist?list=PLcWt3yyIBm1Ebd_8c_KukAIFVPDYYReV1',
     /** @carlota.sounds */
     channelId: 'UCMZw5OL9LEscJNWZfdJbu-Q',
   },

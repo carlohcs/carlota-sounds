@@ -2,14 +2,15 @@
 /** Every video of the playlist feed (up to 15) in a horizontal carousel. */
 import Carousel from '@/components/Carousel.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
+import PlatformIcon from '@/components/PlatformIcon.astro'
 import { getPlaylistVideos } from '@/lib/youtube'
-import { site } from '@/data/site'
+import { platforms, site } from '@/data/site'
 import { formatDate, toLocale, useTranslations } from '@/i18n/ui'
 
 const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const videos = await getPlaylistVideos(site.youtube.playlistId)
-const playlistUrl = site.youtube.playlistUrl
+const channel = platforms.find((p) => p.id === 'youtube')!.url
 import { linkAttrs } from '@/lib/links'
 ---
 
@@ -34,10 +35,9 @@ import { linkAttrs } from '@/lib/links'
       ))}
     </Carousel>
 
-    {playlistUrl && (
-      <a href={playlistUrl} {...linkAttrs(playlistUrl)} class="btn btn-ghost mt-8">
-        {t('videos.all')}
-      </a>
-    )}
+    <a href={channel} {...linkAttrs(channel)} class="btn btn-primary mt-8">
+      <PlatformIcon id="youtube" class="size-4" />
+      {t('videos.follow')}
+    </a>
   </section>
 )}
