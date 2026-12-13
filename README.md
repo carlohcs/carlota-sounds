@@ -49,6 +49,7 @@ npm run preview  # serve o dist/ localmente, como em produção
 npm test         # testes (Vitest)
 npm run format   # formata o código (Prettier)
 npm run og       # gera a imagem de compartilhamento (veja abaixo)
+npm run instagram:token  # gera ou renova o token do Instagram (veja "Reels do Instagram")
 ```
 
 Variáveis de ambiente são opcionais. Para usá-las localmente, copie `.env.example` para `.env`. O `.env` não vai para o git.
@@ -120,7 +121,24 @@ A home mostra os últimos reels num carrossel, logo depois dos vídeos. Cada car
 Há duas formas de alimentar a seção:
 
 1. **Lista manual (sem configurar nada):** edite `src/data/reels.ts`. Para cada reel, coloque o link (no Instagram: ⋯ → Copiar link), uma legenda curta e, se quiser, uma capa vertical salva em `src/assets/reels/`.
-2. **Automático:** com a variável `INSTAGRAM_ACCESS_TOKEN`, o build busca os 12 reels mais recentes pela API do Instagram, já com capa, legenda e data. Requer conta profissional (criador ou empresa) e um token de longa duração criado num app da Meta (developers.facebook.com → criar app → "Instagram" → API com login do Instagram). O token vale 60 dias e precisa ser renovado. Se a API falhar, o site usa a lista manual.
+2. **Automático:** com a variável `INSTAGRAM_ACCESS_TOKEN`, o build busca os 12 reels mais recentes pela API do Instagram, já com capa, legenda e data. Se a API falhar ou o token vencer, o site usa a lista manual.
+
+#### Como gerar o `INSTAGRAM_ACCESS_TOKEN`
+
+Requisitos: a @carlota.sounds precisa ser **conta profissional** e estar como **Testador do Instagram** num app da Meta (developers.facebook.com → app do tipo Business → caso de uso "Gerenciar mensagens e conteúdo no Instagram" → Funções → Testadores do Instagram; aceite o convite em https://www.instagram.com/accounts/manage_access/).
+
+O botão "Gerar token" do painel da Meta exige um portfólio empresarial e costuma travar. O script `npm run instagram:token` faz o mesmo pelo login direto do Instagram:
+
+1. No painel do app, em **Configuração da API com login do Instagram → Configurar o login do Instagram para empresas**, copie o **ID do app do Instagram** e a **chave secreta do app do Instagram**, e cadastre `https://carlota-sounds.art/` em **URIs de redirecionamento do OAuth válidos**.
+2. No `.env`, preencha `INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET`.
+3. Rode `npm run instagram:token`. O script mostra um link: abra no navegador logado como @carlota.sounds e autorize.
+4. O navegador vai para `https://carlota-sounds.art/?code=…`. Copie o endereço inteiro da barra e cole no terminal.
+5. O script troca o código pelo token de 60 dias, confirma o usuário e salva `INSTAGRAM_ACCESS_TOKEN` no `.env`. O token não aparece inteiro na tela.
+6. Copie esse valor para a Vercel (Project Settings → Environment Variables, Production e Preview) e faça um novo deploy.
+
+O código do passo 4 vale 1 hora e só pode ser usado uma vez; se der erro, repita a partir do passo 3.
+
+**Renovação:** o token vale 60 dias. Antes de vencer (e com pelo menos 24 horas de uso), rode `npm run instagram:token -- --refresh` e atualize o valor na Vercel. Se vencer, refaça os passos 3 a 6.
 
 ### Imagem de compartilhamento
 
@@ -244,7 +262,7 @@ src/
   pages/         rotas: pt-BR na raiz, inglês em /en, 404 bilíngue
   styles/        Tailwind + paleta tirada das capas
 public/          fontes, ícones, imagem de compartilhamento, robots.txt, manifest
-scripts/         og-image.mjs (imagem de compartilhamento)
+scripts/         og-image.mjs (imagem de compartilhamento) e instagram-token.mjs (token dos reels)
 docs/            comparativo de performance (v2/) e plano de anúncios
 .github/         CI (testes + build) e rebuild diário dos vídeos
 ```
