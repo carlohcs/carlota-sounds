@@ -5,6 +5,9 @@ import AlsoOn from '@/components/AlsoOn.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import { describeRelease } from '@/lib/format'
 import { totalDuration } from '@/lib/platforms'
+import { releaseVideos } from '@/lib/release-videos'
+import { getPlaylistVideos } from '@/lib/youtube'
+import { site } from '@/data/site'
 import { formatDate, localizePath, releasePath, toLocale, useTranslations } from '@/i18n/ui'
 import type { Release } from '@/lib/releases'
 
@@ -18,6 +21,8 @@ const { release, newer, older } = Astro.props
 const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const { title, cover, coverAlt, date, tracks, links } = release.data
+// Catalog IDs first; otherwise new clips in the playlist feed are matched by title
+const videos = releaseVideos(release.data, await getPlaylistVideos(site.youtube.playlistId))
 const neighbours = [
   newer && { label: t('release.newer'), release: newer },
   older && { label: t('release.older'), release: older },
@@ -65,12 +70,18 @@ const neighbours = [
       <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} class="mb-5" />
       <AlsoOn links={links} class="mb-10" />
 
-      {links.youtube && (
+      {videos.length > 0 && (
         <section aria-labelledby="video-title" class="mb-10 max-w-xl">
           <h2 id="video-title" class="font-script mb-3 text-4xl leading-none">
-            {t('release.video')}
+            {videos.length > 1 ? t('release.videos') : t('release.video')}
           </h2>
-          <YouTubeFacade videoId={links.youtube} title={title} />
+          <ul class="space-y-6">
+            {videos.map((video) => (
+              <li>
+                <YouTubeFacade videoId={video.id} title={video.title} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

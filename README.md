@@ -38,8 +38,12 @@ links:
   spotify: https://open.spotify.com/album/... # obrigatório, link do álbum
   appleMusic: https://music.apple.com/br/album/... # opcional
   deezer: https://www.deezer.com/album/... # opcional
-  youtube: "abcdefghijk" # opcional, ID do vídeo
+  youtube: "abcdefghijk" # opcional, ID do clipe (veja abaixo)
 ```
+
+Lançamentos com mais de uma faixa podem ter um vídeo por faixa, com `youtube` dentro de cada item de `tracks`.
+
+**Vídeo na página da música:** se o YAML não tiver `youtube`, o build procura na playlist do YouTube (feed com os 15 vídeos mais recentes) um vídeo com o mesmo título do lançamento ou de uma faixa. Ao subir um clipe novo na playlist com o nome da música, ele aparece na página no próximo deploy, sem editar nada. Para clipes mais antigos, que já saíram do feed, informe o ID no YAML.
 
 3. Se o novo lançamento for o destaque, tire `featured: true` do anterior.
 

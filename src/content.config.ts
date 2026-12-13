@@ -26,6 +26,11 @@ const releases = defineCollection({
           z.object({
             title: z.string(),
             duration: z.string().regex(/^\d{1,2}:\d{2}$/, 'use m:ss'),
+            /** YouTube video ID of this track's own video (multi-track releases) */
+            youtube: z
+              .string()
+              .regex(/^[\w-]{11}$/, 'YouTube video ID')
+              .optional(),
           }),
         )
         .min(1),
