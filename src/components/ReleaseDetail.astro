@@ -2,6 +2,7 @@
 import { Image, Picture } from 'astro:assets'
 import SpotifyFacade from '@/components/SpotifyFacade.astro'
 import AlsoOn from '@/components/AlsoOn.astro'
+import ShareButton from '@/components/ShareButton.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import { describeRelease } from '@/lib/format'
 import { totalDuration } from '@/lib/platforms'
@@ -67,7 +68,10 @@ const neighbours = [
         {describeRelease(release.data, t)}. {t('release.released')}{' '}
         <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, locale)}</time>.
       </p>
-      <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} class="mb-5" />
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />
+        <ShareButton url={new URL(releasePath(release.id, locale), site.url).href} title={title} />
+      </div>
       <AlsoOn links={links} class="mb-10" />
 
       {videos.length > 0 && (

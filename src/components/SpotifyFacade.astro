@@ -1,9 +1,16 @@
 ---
 /**
- * Facade for the Spotify player: renders a plain link to the album, and only on click
- * swaps it for the real embed iframe. Without JS the link still opens Spotify.
+ * Facade for the Spotify player. Renders a plain link to the album; on click it loads the
+ * Spotify iFrame API, swaps the link for the embed and asks it to start playing, so the
+ * visitor does not have to press play a second time.
+ *
+ * - The API script starts loading on hover/focus, so the click is still "fresh" when play()
+ *   runs. Browsers that block playback not started by the user (Safari) just show the player
+ *   paused, as before.
+ * - If the API cannot load, it falls back to a plain embed iframe.
+ * - Without JS the link opens the album on Spotify.
  */
-import { spotifyEmbedUrl } from '@/lib/platforms'
+import { spotifyAlbumId, spotifyEmbedUrl } from '@/lib/platforms'
 import { toLocale, useTranslations } from '@/i18n/ui'
 
 interface Props {
@@ -22,6 +29,7 @@ const height = trackCount > 1 ? 352 : 152
 
 <div
   class:list={['spotify-facade', className]}
+  data-uri={`spotify:album:${spotifyAlbumId(url)}`}
   data-embed={spotifyEmbedUrl(url)}
   data-height={height}
   data-title={`${t('release.playerTitle')}: ${title}`}
@@ -35,16 +43,78 @@ const height = trackCount > 1 ? 352 : 152
 </div>
 
 <script>
+  type Controller = { addListener(event: string, cb: () => void): void; play(): void }
+  type IFrameAPI = {
+    createController(el: HTMLElement, options: Record<string, unknown>, cb: (c: Controller) => void): void
+  }
+
+  let api: Promise<IFrameAPI> | undefined
+  const loadApi = () =>
+    (api ??= new Promise<IFrameAPI>((resolve, reject) => {
+      ;(window as unknown as { onSpotifyIframeApiReady: (a: IFrameAPI) => void }).onSpotifyIframeApiReady = resolve
+      const script = document.createElement('script')
+      script.src = 'https://open.spotify.com/embed/iframe-api/v1'
+      script.async = true
+      script.onerror = () => reject(new Error('Spotify iFrame API failed to load'))
+      document.head.append(script)
+      setTimeout(() => reject(new Error('Spotify iFrame API timed out')), 8000)
+    }))
+
+  const plainEmbed = (facade: HTMLElement) => {
+    const iframe = document.createElement('iframe')
+    iframe.src = facade.dataset.embed ?? ''
+    iframe.title = facade.dataset.title ?? 'Spotify'
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+    iframe.height = facade.dataset.height ?? '152'
+    facade.replaceChildren(iframe)
+    iframe.focus()
+  }
+
   for (const facade of document.querySelectorAll<HTMLElement>('.spotify-facade')) {
-    facade.querySelector('[data-facade-trigger]')?.addEventListener('click', (event) => {
+    const trigger = facade.querySelector<HTMLElement>('[data-facade-trigger]')
+    if (!trigger) continue
+
+    // Warm up: fetch the API as soon as the visitor shows intent
+    const warm = () => loadApi().catch(() => {})
+    trigger.addEventListener('pointerenter', warm, { once: true })
+    trigger.addEventListener('focus', warm, { once: true })
+
+    trigger.addEventListener('click', async (event) => {
       event.preventDefault()
-      const iframe = document.createElement('iframe')
-      iframe.src = facade.dataset.embed ?? ''
-      iframe.title = facade.dataset.title ?? 'Spotify'
-      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
-      iframe.style.cssText = `width:100%;max-width:32rem;height:${facade.dataset.height}px;border:0;border-radius:12px;display:block`
-      facade.replaceChildren(iframe)
-      iframe.focus()
+      trigger.setAttribute('aria-busy', 'true')
+      facade.classList.add('is-loaded')
+      try {
+        const IFrameAPI = await loadApi()
+        const host = document.createElement('div')
+        facade.replaceChildren(host)
+        IFrameAPI.createController(
+          host,
+          { uri: facade.dataset.uri, width: '100%', height: Number(facade.dataset.height) },
+          (controller) => {
+            facade.querySelector('iframe')?.setAttribute('title', facade.dataset.title ?? 'Spotify')
+            controller.addListener('ready', () => controller.play())
+          },
+        )
+      } catch {
+        plainEmbed(facade)
+      }
     })
   }
 </script>
+
+<style>
+  .spotify-facade.is-loaded {
+    flex-basis: 100%;
+  }
+  .spotify-facade :global(iframe) {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    border: 0;
+    border-radius: 12px;
+  }
+  .spotify-facade :global([aria-busy='true']) {
+    opacity: 0.7;
+    cursor: progress;
+  }
+</style>
