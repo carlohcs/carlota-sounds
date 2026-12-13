@@ -1,0 +1,107 @@
+---
+/**
+ * Fixed site header. At the top of the page it spans the content width with no background;
+ * once the page scrolls it eases into a floating pill at 80% of that width (a subtle "zoom
+ * out"), with a translucent background. The language switch lives in the footer. A sentinel + IntersectionObserver toggles the state; the motion
+ * itself is a CSS transition, turned off for reduced motion.
+ */
+import Logo from '@/components/Logo.astro'
+import { localizePath, toLocale, useTranslations } from '@/i18n/ui'
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const home = localizePath('/', locale)
+const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-colors hover:underline'
+---
+
+<div data-header-sentinel class="pointer-events-none absolute top-0 left-0 h-16 w-px" aria-hidden="true"></div>
+<header data-site-header class="site-header fixed inset-x-0 top-0 z-40">
+  <div class="nav-shell mx-auto flex items-center justify-between gap-6">
+    <a href={home} aria-label={t('nav.home')} class="text-petal shrink-0">
+      <Logo class="logo h-auto" />
+    </a>
+    <nav aria-label={t('nav.menu')} class="flex items-center gap-5 text-sm font-medium">
+      <a href={`${home}#lancamentos`} class={linkClass}>
+        {t('nav.releases')}
+      </a>
+      <a href={`${home}#sobre`} class={linkClass}>
+        {t('nav.about')}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('[data-site-header]')
+  const sentinel = document.querySelector('[data-header-sentinel]')
+  if (header && sentinel) {
+    new IntersectionObserver(([entry]) => header.classList.toggle('is-scrolled', !entry.isIntersecting)).observe(
+      sentinel,
+    )
+  }
+</script>
+
+<style>
+  .site-header {
+    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    padding-top: 2.5rem;
+    transition: padding-top 0.5s var(--ease);
+  }
+  @media (min-width: 48rem) {
+    .site-header {
+      padding-top: 3rem;
+    }
+  }
+  .nav-shell {
+    --full: min(72rem, 100% - 3rem);
+    width: var(--full);
+    padding: 0.5rem 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition:
+      width 0.6s var(--ease),
+      padding 0.6s var(--ease),
+      background-color 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+  .site-header :global(.logo) {
+    width: 9.5rem;
+    transition: width 0.6s var(--ease);
+  }
+  @media (min-width: 40rem) {
+    .site-header :global(.logo) {
+      width: 11rem;
+    }
+  }
+
+  .is-scrolled {
+    padding-top: 0.75rem;
+  }
+  .is-scrolled .nav-shell {
+    /* Phones: keep almost the full width so logo and links fit; larger screens: 80% */
+    width: calc(100% - 1.5rem);
+    padding: 0.6rem 1.25rem 0.6rem 1.5rem;
+    background-color: rgb(29 24 32 / 0.72);
+    border-color: rgb(185 179 194 / 0.18);
+    box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  @media (min-width: 40rem) {
+    .is-scrolled .nav-shell {
+      width: calc(var(--full) * 0.8);
+    }
+  }
+  .is-scrolled :global(.logo) {
+    width: 8rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .nav-shell,
+    .site-header :global(.logo) {
+      transition: none;
+    }
+  }
+</style>

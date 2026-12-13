@@ -1,0 +1,97 @@
+---
+/**
+ * Horizontal carousel shell: native scrolling with scroll-snap (swipe, trackpad, shift+wheel,
+ * keyboard through focusable items), plus previous/next buttons that only appear once the
+ * script runs and disable themselves at either end. Items are <li> elements passed in the slot.
+ */
+interface Props {
+  /** Accessible name of the list */
+  label: string
+  prevLabel: string
+  nextLabel: string
+  class?: string
+}
+
+const { label, prevLabel, nextLabel, class: className = '' } = Astro.props
+const arrow = 'M9.5 5.5 16 12l-6.5 6.5'
+---
+
+<div data-carousel class={className}>
+  <div class="mb-10 flex items-end justify-between gap-6">
+    <div>
+      <slot name="header" />
+    </div>
+    <div class="flex shrink-0 gap-2" data-carousel-controls hidden>
+      {[
+        { dir: -1, label: prevLabel, flip: true },
+        { dir: 1, label: nextLabel, flip: false },
+      ].map((b) => (
+        <button
+          type="button"
+          data-dir={b.dir}
+          aria-label={b.label}
+          class="border-petal/40 hover:border-petal text-petal grid size-11 cursor-pointer place-items-center rounded-full border transition-[border-color,opacity] disabled:cursor-default disabled:opacity-30"
+        >
+          <svg viewBox="0 0 24 24" class:list={['size-5', b.flip && 'rotate-180']} aria-hidden="true">
+            <path d={arrow} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <ul
+    data-carousel-track
+    aria-label={label}
+    class="carousel-track -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-4"
+  >
+    <slot />
+  </ul>
+</div>
+
+<script>
+  for (const carousel of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = carousel.querySelector<HTMLElement>('[data-carousel-track]')
+    const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]')
+    if (!track || !controls) continue
+    const [prev, next] = controls.querySelectorAll('button')
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2
+      prev.disabled = track.scrollLeft <= 2
+      next.disabled = track.scrollLeft >= max
+      controls.hidden = max <= 0 // everything fits, nothing to page through
+    }
+
+    for (const button of [prev, next]) {
+      button.addEventListener('click', () => {
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+        // Page by roughly one screen of items; scroll-snap lands on the nearest one
+        track.scrollBy({
+          left: Number(button.dataset.dir) * track.clientWidth * 0.9,
+          behavior: smooth ? 'smooth' : 'auto',
+        })
+      })
+    }
+
+    let frame = 0
+    track.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(update)
+      },
+      { passive: true },
+    )
+    new ResizeObserver(update).observe(track)
+    update()
+  }
+</script>
+
+<style>
+  .carousel-track {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(185 179 194 / 0.35) transparent;
+    overscroll-behavior-x: contain;
+  }
+</style>

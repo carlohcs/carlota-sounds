@@ -1,0 +1,141 @@
+---
+import { Image, Picture } from 'astro:assets'
+import SpotifyFacade from '@/components/SpotifyFacade.astro'
+import AlsoOn from '@/components/AlsoOn.astro'
+import ShareButton from '@/components/ShareButton.astro'
+import YouTubeFacade from '@/components/YouTubeFacade.astro'
+import { describeRelease } from '@/lib/format'
+import { totalDuration } from '@/lib/platforms'
+import { releaseVideos } from '@/lib/release-videos'
+import { getPlaylistVideos } from '@/lib/youtube'
+import { site } from '@/data/site'
+import { formatDate, localizePath, releasePath, toLocale, useTranslations } from '@/i18n/ui'
+import type { Release } from '@/lib/releases'
+
+interface Props {
+  release: Release
+  newer?: Release
+  older?: Release
+}
+
+const { release, newer, older } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const { title, cover, coverAlt, date, tracks, links } = release.data
+// Catalog IDs first; otherwise new clips in the playlist feed are matched by title
+const videos = releaseVideos(release.data, await getPlaylistVideos(site.youtube.playlistId))
+const neighbours = [
+  newer && { label: t('release.newer'), release: newer },
+  older && { label: t('release.older'), release: older },
+].filter((n) => !!n)
+---
+
+<article class="relative isolate overflow-hidden">
+  {/* Starts at the very top (under the transparent fixed header) and fades out with a mask.
+      Capped at the article's own height, so on short pages the fade still completes before
+      the article ends instead of being cut into a visible band. */}
+  <div class="absolute inset-x-0 top-0 -z-10 h-full max-h-[52rem] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_25%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_25%,transparent)]">
+    <Image
+      src={cover}
+      alt=""
+      width={48}
+      quality={70}
+      format="webp"
+      loading="eager"
+      class="size-full scale-125 object-cover blur-3xl brightness-[.4] saturate-125"
+    />
+  </div>
+
+  <div class="wrap grid gap-10 pt-32 pb-16 md:grid-cols-[minmax(0,26rem)_1fr] md:gap-14 md:pt-40">
+    <Picture
+      src={cover}
+      alt={coverAlt[locale]}
+      formats={['avif', 'webp']}
+      widths={[320, 416, 640, 832]}
+      sizes="(min-width: 48rem) 26rem, calc(100vw - 3rem)"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-square w-full rounded-[3px] object-cover shadow-[0_40px_80px_-30px_rgb(0_0_0/.7)]"
+    />
+    <div class="md:pt-4">
+      <a
+        href={`${localizePath('/', locale)}#lancamentos`}
+        class="text-fog hover:text-petal mb-6 inline-block text-sm font-medium underline-offset-4 hover:underline"
+      >
+        {t('release.all')}
+      </a>
+      <h1 class="font-script mb-3 text-[clamp(3.5rem,10vw,6.5rem)] leading-[.9]">{title}</h1>
+      <p class="text-fog mb-8">
+        {describeRelease(release.data, t)}. {t('release.released')}{' '}
+        <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, locale)}</time>.
+      </p>
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />
+        <ShareButton url={new URL(releasePath(release.id, locale), site.url).href} title={title} />
+      </div>
+      <AlsoOn links={links} class="mb-10" />
+
+      {videos.length > 0 && (
+        <section aria-labelledby="video-title" class="mb-10 max-w-xl">
+          <h2 id="video-title" class="font-script mb-3 text-4xl leading-none">
+            {videos.length > 1 ? t('release.videos') : t('release.video')}
+          </h2>
+          <ul class="space-y-6">
+            {videos.map((video) => (
+              <li>
+                <YouTubeFacade videoId={video.id} title={video.title} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {tracks.length > 1 && (
+        <section aria-labelledby="tracks-title" class="max-w-md">
+          <h2 id="tracks-title" class="font-script mb-3 text-4xl leading-none">
+            {t('release.tracks')}
+          </h2>
+          <ol class="divide-fog/15 border-fog/15 divide-y border-y">
+            {tracks.map((track, i) => (
+              <li class="flex items-baseline gap-4 py-2.5">
+                <span class="text-fog w-5 text-sm tabular-nums">{i + 1}</span>
+                <span class="flex-1">{track.title}</span>
+                <span class="text-fog text-sm tabular-nums">{track.duration}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="text-fog mt-3 text-right text-sm">
+            {t('release.total')}: <span class="tabular-nums">{totalDuration(tracks.map((tr) => tr.duration))}</span>
+          </p>
+        </section>
+      )}
+    </div>
+  </div>
+
+  {neighbours.length > 0 && (
+    <nav class="wrap border-fog/15 grid gap-6 border-t pt-10 sm:grid-cols-2" aria-label={t('nav.releases')}>
+      {neighbours.map((n, i) => (
+        <a
+          href={releasePath(n.release.id, locale)}
+          class:list={['group flex items-center gap-4', i === 1 && 'sm:flex-row-reverse sm:text-right']}
+        >
+          <Image
+            src={n.release.data.cover}
+            alt=""
+            width={80}
+            height={80}
+            format="webp"
+            loading="lazy"
+            class="size-20 shrink-0 rounded-[3px] object-cover"
+          />
+          <span>
+            <span class="text-fog block text-sm">{n.label}</span>
+            <span class="font-script block text-3xl leading-none decoration-1 underline-offset-4 group-hover:underline">
+              {n.release.data.title}
+            </span>
+          </span>
+        </a>
+      ))}
+    </nav>
+  )}
+</article>

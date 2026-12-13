@@ -1,0 +1,94 @@
+---
+import Logo from '@/components/Logo.astro'
+import LangSwitch from '@/components/LangSwitch.astro'
+import PlatformIcon from '@/components/PlatformIcon.astro'
+import { platforms, site, type PlatformId } from '@/data/site'
+import { localizePath, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+
+interface Props {
+  alternates: Alternates
+}
+
+const { alternates } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const home = localizePath('/', locale)
+const byId = (ids: PlatformId[]) => ids.map((id) => platforms.find((p) => p.id === id)!)
+
+const columns = [
+  {
+    title: t('footer.listen'),
+    links: byId(['spotify', 'appleMusic', 'deezer', 'youtubeMusic']).map((p) => ({ label: p.name, href: p.url })),
+  },
+  {
+    title: t('footer.explore'),
+    links: [
+      { label: t('nav.releases'), href: `${home}#lancamentos` },
+      { label: t('nav.videos'), href: `${home}#videos` },
+      { label: t('nav.about'), href: `${home}#sobre` },
+      { label: t('nav.links'), href: localizePath('/links', locale) },
+    ],
+  },
+  {
+    title: t('footer.follow'),
+    links: byId(['instagram', 'youtube']).map((p) => ({ label: p.name, href: p.url })),
+    withLangSwitch: true,
+  },
+]
+/** External links open in a new tab; noopener keeps the opened page from reaching this one */
+const newTab = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})
+const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-colors hover:underline'
+---
+
+<footer class="mt-24 bg-black">
+  <div class="wrap grid gap-10 py-16 sm:grid-cols-3">
+    {columns.map((column) => (
+      <div>
+        <h2 class="text-petal mb-5 text-lg font-medium">{column.title}</h2>
+        <ul class="space-y-2.5 text-[1.0625rem]">
+          {column.links.map((link) => (
+            <li>
+              <a href={link.href} {...newTab(link.href)} class={linkClass}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+          {'withLangSwitch' in column && (
+            <li class="pt-4">
+              <LangSwitch alternates={alternates} class={linkClass} />
+            </li>
+          )}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="wrap border-fog/15 flex flex-col items-center gap-6 border-t py-8 sm:flex-row sm:justify-between">
+    <a href={home} aria-label={t('nav.home')} class="text-petal">
+      <Logo class="h-auto w-40" />
+    </a>
+    <ul class="flex flex-wrap justify-center gap-5" aria-label={t('footer.platforms')}>
+      {platforms.map((p) => (
+        <li>
+          <a
+            href={p.url}
+            {...newTab(p.url)}
+            aria-label={p.name}
+            title={p.name}
+            class="text-petal/80 hover:text-petal block p-1 transition-colors"
+          >
+            <PlatformIcon id={p.id} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="text-petal/80 flex flex-col items-center gap-1 text-[0.9375rem] sm:items-end">
+      <p>
+        © {new Date().getFullYear()} {site.name}
+      </p>
+      <a href="#" data-open-consent class="hover:text-petal text-sm underline-offset-4 hover:underline">
+        {t('consent.manage')}
+      </a>
+    </div>
+  </div>
+</footer>

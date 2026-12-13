@@ -1,0 +1,74 @@
+---
+/**
+ * Share button: opens the system share sheet where available (phones, some desktops) and
+ * otherwise copies the link, confirming with "Link copied". It needs JS, so it stays hidden
+ * until its script runs.
+ */
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+interface Props {
+  /** Absolute URL to share */
+  url: string
+  title: string
+  class?: string
+}
+
+const { url, title, class: className = '' } = Astro.props
+const t = useTranslations(toLocale(Astro.currentLocale))
+const text = t('share.text').replace('{title}', title)
+---
+
+<button
+  type="button"
+  hidden
+  data-share
+  data-url={url}
+  data-title={title}
+  data-text={text}
+  data-copied={t('share.copied')}
+  class:list={['btn btn-ghost', className]}
+>
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    ></path>
+  </svg>
+  <span data-share-label>{t('share.button')}</span>
+</button>
+<span class="sr-only" aria-live="polite" data-share-status></span>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-share]')) {
+    const label = button.querySelector<HTMLElement>('[data-share-label]')!
+    const status = button.nextElementSibling as HTMLElement
+    const original = label.textContent
+    const { url = location.href, title = document.title, text = '', copied = '' } = button.dataset
+    button.hidden = false
+
+    button.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url })
+          return
+        } catch (error) {
+          if ((error as Error).name === 'AbortError') return // the visitor closed the sheet
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url)
+        label.textContent = status.textContent = copied
+        setTimeout(() => {
+          label.textContent = original
+          status.textContent = ''
+        }, 2500)
+      } catch {
+        window.prompt('', url) // last resort: let the visitor copy it by hand
+      }
+    })
+  }
+</script>

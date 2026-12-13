@@ -1,0 +1,67 @@
+---
+/**
+ * YouTube facade built on lite-youtube-embed: the real player (~1 MB) only loads on click.
+ * The poster is a lazy <img> instead of lite-youtube's background image, so thumbnails
+ * below the fold are not downloaded up front. Without JS the play button is a plain link.
+ */
+import 'lite-youtube-embed/src/lite-yt-embed.css'
+import { youtubeWatchUrl } from '@/lib/platforms'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+interface Props {
+  videoId: string
+  title: string
+  /** Show the title over the poster (off when the title is already printed next to it) */
+  showTitle?: boolean
+  class?: string
+}
+
+const { videoId, title, showTitle = true, class: className = '' } = Astro.props
+const t = useTranslations(toLocale(Astro.currentLocale))
+const label = `${t('video.watch')}: ${title}`
+---
+
+<lite-youtube
+  videoid={videoId}
+  title={title}
+  params="rel=0"
+  style="background-image: none"
+  class:list={['overflow-hidden rounded-[3px]', !showTitle && 'yt-no-title', className]}
+>
+  <img
+    src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+    alt=""
+    width="480"
+    height="360"
+    loading="lazy"
+    decoding="async"
+    class="yt-poster"
+  />
+  <a href={youtubeWatchUrl(videoId)} class="lyt-playbtn" title={label}>
+    <span class="lyt-visually-hidden">{label}</span>
+  </a>
+</lite-youtube>
+
+<script>
+  import 'lite-youtube-embed'
+</script>
+
+<style is:global>
+  /* lite-youtube uses `contain: content`, so z-index -1 keeps the poster above the element
+     background but under the title gradient and the play button. */
+  lite-youtube > .yt-poster {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  lite-youtube.lyt-activated > .yt-poster {
+    display: none;
+  }
+  /* Keep lite-youtube's top gradient, drop the duplicated title text */
+  lite-youtube.yt-no-title::before {
+    content: '';
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+/** Every video of the playlist feed (up to 15) in a horizontal carousel. */
+import Carousel from '@/components/Carousel.astro'
+import YouTubeFacade from '@/components/YouTubeFacade.astro'
+import { getPlaylistVideos } from '@/lib/youtube'
+import { platforms, site } from '@/data/site'
+import { formatDate, toLocale, useTranslations } from '@/i18n/ui'
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const videos = await getPlaylistVideos(site.youtube.playlistId)
+const playlistUrl = platforms.find((p) => p.id === 'youtube')?.url
+---
+
+{/* If the feed could not be read at build time, the section is left out entirely */}
+{videos.length > 0 && (
+  <section id="videos" class="wrap py-20" aria-labelledby="videos-title">
+    <Carousel label={t('videos.list')} prevLabel={t('videos.prev')} nextLabel={t('videos.next')}>
+      <Fragment slot="header">
+        <h2 id="videos-title" class="font-script mb-2 text-[clamp(2.4rem,6vw,3.5rem)] leading-none">
+          {t('nav.videos')}
+        </h2>
+        <p class="text-fog max-w-xl">{t('videos.lede')}</p>
+      </Fragment>
+      {videos.map((video) => (
+        <li class="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
+          <YouTubeFacade videoId={video.id} title={video.title} showTitle={false} class="mb-3" />
+          <h3 class="line-clamp-2 font-medium">{video.title}</h3>
+          <p class="text-fog text-sm">
+            <time datetime={video.published.toISOString().slice(0, 10)}>{formatDate(video.published, locale)}</time>
+          </p>
+        </li>
+      ))}
+    </Carousel>
+
+    {playlistUrl && (
+      <a href={playlistUrl} class="btn btn-ghost mt-8">
+        {t('videos.all')}
+      </a>
+    )}
+  </section>
+)}

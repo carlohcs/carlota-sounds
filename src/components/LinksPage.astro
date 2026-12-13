@@ -1,0 +1,138 @@
+---
+/**
+ * Link-in-bio page (/links, /en/links). Built for one-thumb use on a phone: a single column
+ * of large tap targets, no player embeds and no JS of its own.
+ */
+import { Image, Picture } from 'astro:assets'
+import Logo from '@/components/Logo.astro'
+import LangSwitch from '@/components/LangSwitch.astro'
+import DandelionDrift from '@/components/DandelionDrift.astro'
+import photo from '@/assets/artist/carlohcs.jpeg'
+import { platforms, site } from '@/data/site'
+import { describeRelease } from '@/lib/format'
+import { releasePlatformLinks, youtubeWatchUrl } from '@/lib/platforms'
+import { getFeaturedRelease } from '@/lib/releases'
+import { getPlaylistVideos } from '@/lib/youtube'
+import { alternatesFor, localizePath, releasePath, toLocale, useTranslations } from '@/i18n/ui'
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const [featured, [latestVideo]] = await Promise.all([
+  getFeaturedRelease(),
+  getPlaylistVideos(site.youtube.playlistId, { limit: 1 }),
+])
+const { title, cover, coverAlt, date, links } = featured.data
+const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube')
+---
+
+<div class="relative isolate min-h-svh overflow-hidden">
+  <Image
+    src={cover}
+    alt=""
+    width={48}
+    quality={70}
+    format="webp"
+    loading="eager"
+    class="absolute inset-0 -z-20 size-full scale-125 object-cover blur-3xl brightness-[.35] saturate-125"
+  />
+  <DandelionDrift count={24} placement="corner" />
+
+  <div class="mx-auto flex max-w-md flex-col items-center gap-8 px-6 pt-12 pb-16 text-center">
+    <header class="flex flex-col items-center gap-4">
+      <Picture
+        src={photo}
+        alt={t('about.photoAlt')}
+        formats={['avif', 'webp']}
+        widths={[96, 192]}
+        sizes="6rem"
+        loading="eager"
+        class="size-24 rounded-full object-cover grayscale-[.3] sepia-[.2]"
+      />
+      <h1>
+        <Logo class="text-petal h-auto w-52" />
+      </h1>
+      <p class="text-fog">{t('site.tagline')}</p>
+    </header>
+
+    <section
+      class="bg-penumbra/60 border-fog/15 w-full rounded-2xl border p-4 text-left backdrop-blur-sm"
+      aria-labelledby="links-featured"
+    >
+      <a href={releasePath(featured.id, locale)} class="group flex items-center gap-4">
+        <Picture
+          src={cover}
+          alt={coverAlt[locale]}
+          formats={['avif', 'webp']}
+          widths={[80, 160, 240]}
+          sizes="5rem"
+          loading="eager"
+          fetchpriority="high"
+          class="size-20 shrink-0 rounded-[3px] object-cover"
+        />
+        <span>
+          <span class="text-fog block text-sm">{t('hero.latest')}</span>
+          <span
+            id="links-featured"
+            class="font-script block text-4xl leading-none decoration-1 underline-offset-4 group-hover:underline"
+          >
+            {title}
+          </span>
+          <span class="text-fog block text-sm">
+            {date.getUTCFullYear()}, {describeRelease(featured.data, t)}
+          </span>
+        </span>
+      </a>
+      <ul class="mt-4 grid grid-cols-2 gap-2">
+        {releaseLinks.map((l, i) => (
+          <li class:list={[i === 0 && 'col-span-2']}>
+            <a href={l.url} class:list={['btn w-full justify-center', i === 0 ? 'btn-primary' : 'btn-ghost']}>
+              {i === 0 ? t('release.playOn') : l.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="w-full" aria-labelledby="links-listen">
+      <h2 id="links-listen" class="font-script mb-3 text-3xl leading-none">
+        {t('links.listen')}
+      </h2>
+      <ul class="flex flex-col gap-2">
+        {platforms.map((p) => (
+          <li>
+            <a href={p.url} class="btn btn-ghost bg-penumbra/40 w-full justify-center">
+              {p.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {latestVideo && (
+      <section class="w-full" aria-labelledby="links-video">
+        <h2 id="links-video" class="font-script mb-3 text-3xl leading-none">
+          {t('links.latestVideo')}
+        </h2>
+        <a href={youtubeWatchUrl(latestVideo.id)} class="group block text-left">
+          <img
+            src={`https://i.ytimg.com/vi/${latestVideo.id}/mqdefault.jpg`}
+            alt=""
+            width="320"
+            height="180"
+            loading="lazy"
+            decoding="async"
+            class="bg-penumbra-2 mb-2 aspect-video w-full rounded-[3px] object-cover"
+          />
+          <span class="font-medium decoration-1 underline-offset-4 group-hover:underline">{latestVideo.title}</span>
+        </a>
+      </section>
+    )}
+
+    <footer class="text-fog flex flex-col items-center gap-3 text-sm">
+      <a href={localizePath('/', locale)} class="text-petal font-medium underline-offset-4 hover:underline">
+        {t('links.site')}
+      </a>
+      <LangSwitch alternates={alternatesFor('/links')} class="hover:text-petal underline-offset-4 hover:underline" />
+    </footer>
+  </div>
+</div>

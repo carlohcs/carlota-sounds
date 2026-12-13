@@ -1,0 +1,115 @@
+---
+/**
+ * Google Analytics 4, opt-in (LGPD/GDPR):
+ * - Nothing from Google is requested and no cookie is set until the visitor accepts.
+ * - The choice is kept in localStorage ("analytics-consent": "granted" | "denied") and can be
+ *   changed any time through a [data-open-consent] link (footer: "Preferências de cookies").
+ * - Declining after accepting turns analytics storage off and removes the _ga cookies.
+ * - gtag.js only loads in production builds, on the real domain, after the page is idle,
+ *   so dev servers and Vercel previews never send data. The banner itself shows everywhere,
+ *   so it can be checked locally.
+ */
+import { site } from '@/data/site'
+import { toLocale, useTranslations } from '@/i18n/ui'
+
+const t = useTranslations(toLocale(Astro.currentLocale))
+const id = site.analytics.ga4
+const host = new URL(site.url).hostname
+const enabled = import.meta.env.PROD
+---
+
+<div
+  id="consent-banner"
+  role="region"
+  aria-label={t('consent.label')}
+  hidden
+  class="bg-penumbra/92 border-fog/20 fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-2xl border p-4 shadow-[0_12px_32px_-14px_rgb(0_0_0/.65)] backdrop-blur-md sm:flex sm:items-center sm:gap-5"
+>
+  <p class="text-petal/90 mb-3 text-sm sm:mb-0">{t('consent.text')}</p>
+  <div class="flex shrink-0 gap-2">
+    <button type="button" data-consent="denied" class="btn btn-ghost px-4 py-2 text-sm">
+      {t('consent.decline')}
+    </button>
+    <button type="button" data-consent="granted" class="btn btn-primary px-4 py-2 text-sm">
+      {t('consent.accept')}
+    </button>
+  </div>
+</div>
+
+<script is:inline define:vars={{ id, host, enabled }}>
+  ;(() => {
+    const KEY = 'analytics-consent'
+    const banner = document.getElementById('consent-banner')
+    const read = () => {
+      try {
+        return localStorage.getItem(KEY)
+      } catch {
+        return null
+      }
+    }
+    const write = (value) => {
+      try {
+        localStorage.setItem(KEY, value)
+      } catch {}
+    }
+
+    const onRealDomain = location.hostname === host || location.hostname === `www.${host}`
+    let loaded = false
+    const loadAnalytics = () => {
+      if (!enabled || !onRealDomain || loaded) return
+      loaded = true
+      window.dataLayer = window.dataLayer || []
+      window.gtag = function () {
+        dataLayer.push(arguments)
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      })
+      gtag('js', new Date())
+      gtag('config', id)
+      const inject = () => {
+        const s = document.createElement('script')
+        s.async = true
+        s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`
+        document.head.append(s)
+      }
+      const idle = () =>
+        'requestIdleCallback' in window ? requestIdleCallback(inject, { timeout: 4000 }) : setTimeout(inject, 2000)
+      document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+    }
+
+    const revoke = () => {
+      if (window.gtag) gtag('consent', 'update', { analytics_storage: 'denied' })
+      for (const name of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
+        if (name.startsWith('_ga')) {
+          for (const domain of ['', `; domain=.${host}`]) {
+            document.cookie = `${name}=; Max-Age=0; path=/${domain}`
+          }
+        }
+      }
+    }
+
+    const choice = read()
+    if (choice === 'granted') loadAnalytics()
+    else if (!choice) banner.hidden = false
+
+    banner.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-consent]')
+      if (!button) return
+      const value = button.dataset.consent
+      write(value)
+      banner.hidden = true
+      value === 'granted' ? loadAnalytics() : revoke()
+    })
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-open-consent]')) return
+      event.preventDefault()
+      banner.hidden = false
+      banner.querySelector('[data-consent="granted"]').focus()
+    })
+  })()
+</script>

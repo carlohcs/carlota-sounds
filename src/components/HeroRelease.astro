@@ -1,0 +1,71 @@
+---
+import { Image, Picture } from 'astro:assets'
+import Seeds from '@/components/Seeds.astro'
+import DandelionDrift from '@/components/DandelionDrift.astro'
+import SpotifyFacade from '@/components/SpotifyFacade.astro'
+import AlsoOn from '@/components/AlsoOn.astro'
+import ShareButton from '@/components/ShareButton.astro'
+import { site } from '@/data/site'
+import { describeRelease } from '@/lib/format'
+import { formatDate, releasePath, toLocale, useTranslations } from '@/i18n/ui'
+import type { Release } from '@/lib/releases'
+
+interface Props {
+  release: Release
+}
+
+const { release } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const { title, cover, coverAlt, date, tracks, links } = release.data
+const href = releasePath(release.id, locale)
+---
+
+<section
+  class="relative isolate flex min-h-svh items-center overflow-hidden md:min-h-[min(100svh,62rem)]"
+  aria-labelledby="hero-title"
+>
+  {/* A 48px copy of the cover, blurred and scaled up: the whole background costs ~1 KB */}
+  <Image
+    src={cover}
+    alt=""
+    width={48}
+    quality={70}
+    format="webp"
+    loading="eager"
+    class="absolute inset-0 -z-20 size-full scale-125 object-cover blur-3xl brightness-[.45] saturate-125"
+  />
+  <div class="from-penumbra absolute inset-0 -z-10 bg-linear-to-t from-[3%] to-transparent to-30%"></div>
+  <DandelionDrift flower={false} />
+  <Seeds />
+
+  <div class="wrap grid gap-8 pt-32 pb-16 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-12 md:pt-36 md:pb-20">
+    <a href={href} class="order-first block w-full max-w-72 md:order-last md:max-w-104 md:justify-self-end">
+      <Picture
+        src={cover}
+        alt={coverAlt[locale]}
+        formats={['avif', 'webp']}
+        widths={[288, 416, 576, 832]}
+        sizes="(min-width: 48rem) 26rem, 18rem"
+        loading="eager"
+        fetchpriority="high"
+        class="aspect-square w-full rounded-[3px] object-cover shadow-[0_40px_80px_-30px_rgb(0_0_0/.7)]"
+      />
+    </a>
+    <div>
+      <p class="text-fog mb-1 text-[0.9375rem] font-medium">
+        {t('hero.latest')}: {describeRelease(release.data, t)}, {formatDate(date, locale)}
+      </p>
+      <h2 id="hero-title" class="font-script mb-8 text-[clamp(4rem,13vw,9rem)] leading-[.85]">
+        <a href={href} class="decoration-1 underline-offset-8 hover:underline">
+          {title}
+        </a>
+      </h2>
+      <div class="mb-5 flex flex-wrap items-center gap-3">
+        <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />
+        <ShareButton url={new URL(href, site.url).href} title={title} />
+      </div>
+      <AlsoOn links={links} />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+name: Daily rebuild
+
+# The YouTube videos section is read from the playlist RSS at build time.
+# Redeploying once a day picks up new uploads without any server code.
+on:
+  schedule:
+    - cron: '17 9 * * *' # 06:17 in Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy-hook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::warning::Secret VERCEL_DEPLOY_HOOK_URL is not set, skipping rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error --request POST "$HOOK_URL"

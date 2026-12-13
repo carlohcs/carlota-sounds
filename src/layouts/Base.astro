@@ -1,0 +1,101 @@
+---
+import '@/styles/global.css'
+import SiteHeader from '@/components/SiteHeader.astro'
+import SiteFooter from '@/components/SiteFooter.astro'
+import Analytics from '@/components/Analytics.astro'
+import { site } from '@/data/site'
+import { toJsonLdScript } from '@/lib/structured-data'
+import { alternatesFor, htmlLang, locales, ogLocale, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
+
+interface Props {
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string
+  description?: string
+  /** This page in every locale; used for canonical, hreflang and the language switch */
+  alternates?: Alternates
+  ogImage?: string
+  /** No site header and footer (link-in-bio page) */
+  minimal?: boolean
+  /** schema.org data for search engines */
+  jsonLd?: unknown
+}
+
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const {
+  title,
+  description = t('site.description'),
+  alternates = alternatesFor('/'),
+  ogImage = site.ogImage,
+  minimal = false,
+  jsonLd,
+} = Astro.props
+
+const abs = (path: string) => new URL(path, site.url).href
+// Same format as v1: "A reflection of sounds | Carlota Sounds"
+const fullTitle = `${title ?? t('site.tagline')} | ${site.name}`
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={abs(alternates[locale])} />
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={htmlLang[l]} href={abs(alternates[l])} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={abs(alternates['pt-br'])} />
+
+    <link rel="preload" href="/fonts/caveat-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/milliard-light.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta name="theme-color" content={site.themeColor} />
+    <meta name="author" content={site.author} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(alternates[locale])} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {locales
+      .filter((l) => l !== locale)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={ogLocale[l]} />
+      ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.twitter} />
+    <meta name="twitter:image" content={abs(ogImage)} />
+    {jsonLd && <script type="application/ld+json" set:html={toJsonLdScript(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body class="grain">
+    <a
+      href="#main"
+      class="bg-petal text-penumbra sr-only z-60 rounded-full px-4 py-2 font-medium focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      {t('nav.skip')}
+    </a>
+    {!minimal && <SiteHeader />}
+    <main id="main">
+      <slot />
+    </main>
+    {!minimal && <SiteFooter alternates={alternates} />}
+    <Analytics />
+    <script is:inline>
+      // Remember an explicit language choice so the Accept-Language redirect stops applying.
+      document.addEventListener('click', (e) => {
+        const link = e.target instanceof Element && e.target.closest('[data-set-lang]')
+        if (link) document.cookie = `lang=${link.getAttribute('data-set-lang')}; path=/; max-age=31536000; samesite=lax`
+      })
+    </script>
+  </body>
+</html>

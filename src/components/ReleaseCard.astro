@@ -1,0 +1,61 @@
+---
+import { Picture } from 'astro:assets'
+import { describeRelease } from '@/lib/format'
+import { releasePath, toLocale, useTranslations } from '@/i18n/ui'
+import type { Release } from '@/lib/releases'
+
+interface Props {
+  release: Release
+}
+
+const { release } = Astro.props
+const locale = toLocale(Astro.currentLocale)
+const t = useTranslations(locale)
+const { title, cover, coverAlt, date } = release.data
+---
+
+<li>
+  <a href={releasePath(release.id, locale)} class="group block">
+    <div class="bg-penumbra-2 mb-3 overflow-hidden rounded-[3px]">
+      <Picture
+        src={cover}
+        alt={coverAlt[locale]}
+        formats={['avif', 'webp']}
+        widths={[240, 360, 480, 720]}
+        sizes="(min-width: 72rem) 16rem, (min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 45vw"
+        loading="lazy"
+        decoding="async"
+        class="cover-img block aspect-square w-full object-cover"
+      />
+    </div>
+    <h3 class="font-script text-[1.75rem] leading-[1.05] decoration-1 underline-offset-4 group-hover:underline">
+      {title}
+    </h3>
+    <p class="text-fog text-sm">
+      {date.getUTCFullYear()}, {describeRelease(release.data, t)}
+    </p>
+  </a>
+</li>
+
+<style>
+  /* Same hover as the About photos: gentle zoom and a touch of light, clipped to the frame */
+  .cover-img {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1),
+      filter 0.4s ease;
+  }
+  .group:hover .cover-img,
+  .group:focus-visible .cover-img {
+    transform: scale(1.04);
+    filter: brightness(1.08) saturate(1.05);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-img {
+      transition: none;
+    }
+    .group:hover .cover-img,
+    .group:focus-visible .cover-img {
+      transform: none;
+    }
+  }
+</style>
