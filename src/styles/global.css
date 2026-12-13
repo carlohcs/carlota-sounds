@@ -38,8 +38,9 @@
 @layer base {
   html {
     color-scheme: dark;
-    /* In-page links (#lancamentos, #videos...) land below the fixed header */
-    scroll-padding-top: 6rem;
+    /* In-page links (#lancamentos, #videos...): sections already start with 5rem of padding,
+       which clears the fixed header, so only a small extra offset is needed */
+    scroll-padding-top: 1rem;
   }
   @media (prefers-reduced-motion: no-preference) {
     html {

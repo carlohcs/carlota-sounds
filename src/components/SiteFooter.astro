@@ -79,8 +79,13 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
         </li>
       ))}
     </ul>
-    <p class="text-petal/80 text-[0.9375rem]">
-      © {new Date().getFullYear()} {site.name}
-    </p>
+    <div class="text-petal/80 flex flex-col items-center gap-1 text-[0.9375rem] sm:items-end">
+      <p>
+        © {new Date().getFullYear()} {site.name}
+      </p>
+      <a href="#" data-open-consent class="hover:text-petal text-sm underline-offset-4 hover:underline">
+        {t('consent.manage')}
+      </a>
+    </div>
   </div>
 </footer>

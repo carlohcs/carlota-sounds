@@ -75,7 +75,6 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('sit
     <meta name="twitter:image" content={abs(ogImage)} />
     {jsonLd && <script type="application/ld+json" set:html={toJsonLdScript(jsonLd)} />}
     <slot name="head" />
-    <Analytics />
   </head>
   <body class="grain">
     <a
@@ -89,6 +88,7 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('sit
       <slot />
     </main>
     {!minimal && <SiteFooter alternates={alternates} />}
+    <Analytics />
     <script is:inline>
       // Remember an explicit language choice so the Accept-Language redirect stops applying.
       document.addEventListener('click', (e) => {

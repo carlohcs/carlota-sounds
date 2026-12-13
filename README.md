@@ -81,7 +81,7 @@ Os textos da interface ficam em `src/i18n/ui.ts`.
 - **Sitemap**: gerado no build em `/sitemap-index.xml`, com a versão em pt-BR e em inglês de cada página. O `robots.txt` aponta para ele.
 - **Dados estruturados**: a home descreve o artista (`MusicGroup`) e cada lançamento descreve o álbum/single com faixas e durações (`MusicAlbum`), em JSON-LD.
 - **Imagem de compartilhamento**: `public/og/default.jpg` (1200x630). Para gerar de novo a partir de outra capa: `npm run og -- src/assets/covers/<slug>.jpg`. As páginas de lançamento usam a própria capa.
-- **Google Analytics 4**: carregado só em produção, só no domínio `carlota-sounds.art` e depois que a página termina de carregar, sem afetar a performance. O ID fica em `src/data/site.ts`.
+- **Google Analytics 4, com consentimento**: na primeira visita aparece um aviso pedindo permissão. Nada do Google é carregado e nenhum cookie é criado antes do "Aceitar". A escolha fica salva no navegador e pode ser mudada em "Preferências de cookies", no rodapé; recusar depois de aceitar desliga a coleta e apaga os cookies `_ga`. O script só carrega em produção, no domínio `carlota-sounds.art` e depois que a página termina de carregar. O ID fica em `src/data/site.ts`.
 - **URLs sem barra no final** (`/musicas/ethereal`, `/en`). A Vercel redireciona `/x/` para `/x`.
 
 ## Estrutura
