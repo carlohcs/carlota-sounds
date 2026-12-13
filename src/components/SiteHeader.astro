@@ -44,8 +44,13 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
 <style>
   .site-header {
     --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
-    padding-top: 2rem;
+    padding-top: 2.5rem;
     transition: padding-top 0.5s var(--ease);
+  }
+  @media (min-width: 48rem) {
+    .site-header {
+      padding-top: 3rem;
+    }
   }
   .nav-shell {
     --full: min(72rem, 100% - 3rem);
