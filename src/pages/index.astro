@@ -1,8 +1,9 @@
 ---
 import Base from '@/layouts/Base.astro'
 import Home from '@/components/Home.astro'
+import { homeJsonLd } from '@/lib/release-pages'
 ---
 
-<Base>
+<Base jsonLd={homeJsonLd('pt-br')}>
   <Home />
 </Base>

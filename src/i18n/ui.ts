@@ -54,6 +54,9 @@ export const ui = {
     'about.body2': 'Que o reflexo destes esteja com você.',
     'about.photoAlt': 'Carlos Henrique, o músico por trás do Carlota Sounds',
     'gallery.title': 'Fotos',
+    'notFound.title': 'Página não encontrada',
+    'notFound.body': 'O endereço pode ter mudado. As músicas continuam todas aqui.',
+    'notFound.home': 'Ir para o início',
     'gallery.list': 'Galeria de fotos',
     'gallery.prev': 'Fotos anteriores',
     'gallery.next': 'Próximas fotos',
@@ -110,6 +113,9 @@ export const ui = {
     'about.body2': 'May the reflection of these be with you.',
     'about.photoAlt': 'Carlos Henrique, the musician behind Carlota Sounds',
     'gallery.title': 'Photos',
+    'notFound.title': 'Page not found',
+    'notFound.body': 'The address may have changed. All the music is still here.',
+    'notFound.home': 'Go to the home page',
     'gallery.list': 'Photo gallery',
     'gallery.prev': 'Previous photos',
     'gallery.next': 'Next photos',
@@ -132,10 +138,10 @@ export function toLocale(value: string | undefined): Locale {
   return (locales as readonly string[]).includes(value ?? '') ? (value as Locale) : defaultLocale
 }
 
-/** Prefix a site path with the locale segment (default locale has none). */
+/** Prefix a site path with the locale segment (default locale has none). No trailing slash. */
 export function localizePath(path: string, locale: Locale) {
   const clean = path.startsWith('/') ? path : `/${path}`
-  return locale === defaultLocale ? clean : `/${locale}${clean === '/' ? '/' : clean}`
+  return locale === defaultLocale ? clean : `/${locale}${clean === '/' ? '' : clean}`
 }
 
 /** The same page in every locale, as absolute site paths. */

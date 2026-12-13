@@ -30,3 +30,26 @@ Relatório completo: [`lighthouse-baseline-1.6.0.json`](./lighthouse-baseline-1.
 | Milliard Medium + ExtraLight (`.woff`) | 66 KiB |
 
 O LCP de 28.9 s vem do splash fixo de 5 s somado ao download do MP3 e do JS antes de qualquer conteúdo aparecer.
+
+# Resultado – v2.0.0 (Astro)
+
+Medido em 2026-12-12 com Lighthouse mobile sobre o build de produção servido localmente (`astro preview`).
+
+| Página | Performance / Acessibilidade / Boas práticas / SEO | LCP | TBT | CLS | Peso |
+|---|---|---|---|---|---|
+| `/` | 100 / 100 / 100 / 100 | 1.6 s | 0 ms | 0 | 369 KiB |
+| `/en` | 100 / 100 / 100 / 100 | 1.6 s | 0 ms | 0 | 369 KiB |
+| `/musicas/can-i-sleep` | 100 / 100 / 100 / 100 | 1.5 s | 0 ms | 0 | 167 KiB |
+| `/links` | 100 / 100 / 100 / 100 | 0.9 s | 0 ms | 0 | 147 KiB |
+| `/404` | 100 / 100 / 100 / 66¹ | – | 0 ms | 0 | – |
+
+¹ `noindex` de propósito: página de erro não deve aparecer em buscadores.
+
+| Métrica (home, mobile) | v1.6.0 | v2.0.0 |
+|---|---|---|
+| Performance | 52 | **100** |
+| LCP | 28.9 s | **1.6 s** |
+| TBT | 550 ms | **0 ms** |
+| Peso total | 5 278 KiB | **369 KiB**² |
+
+² Inclui as miniaturas dos carrosséis de vídeos e fotos, que só carregam quando entram na tela.

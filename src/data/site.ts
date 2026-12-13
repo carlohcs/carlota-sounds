@@ -3,7 +3,7 @@ export const site = {
   url: 'https://carlota-sounds.art',
   author: 'Carlos Henrique Carvalho de Santana',
   themeColor: '#1d1820',
-  ogImage: '/share/default.png',
+  ogImage: '/og/default.jpg',
   twitter: '@carlohcs',
   analytics: {
     ga4: 'G-Y3RZ09PXYR',

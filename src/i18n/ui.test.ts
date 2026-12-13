@@ -8,7 +8,7 @@ describe('localizePath', () => {
   })
 
   it('prefixes English paths with /en', () => {
-    expect(localizePath('/', 'en')).toBe('/en/')
+    expect(localizePath('/', 'en')).toBe('/en')
     expect(localizePath('links', 'en')).toBe('/en/links')
   })
 })

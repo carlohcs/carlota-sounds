@@ -2,7 +2,9 @@
 import '@/styles/global.css'
 import SiteHeader from '@/components/SiteHeader.astro'
 import SiteFooter from '@/components/SiteFooter.astro'
+import Analytics from '@/components/Analytics.astro'
 import { site } from '@/data/site'
+import { toJsonLdScript } from '@/lib/structured-data'
 import { alternatesFor, htmlLang, locales, ogLocale, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
 
 interface Props {
@@ -14,6 +16,8 @@ interface Props {
   ogImage?: string
   /** No site header and footer (link-in-bio page) */
   minimal?: boolean
+  /** schema.org data for search engines */
+  jsonLd?: unknown
 }
 
 const locale = toLocale(Astro.currentLocale)
@@ -24,6 +28,7 @@ const {
   alternates = alternatesFor('/'),
   ogImage = site.ogImage,
   minimal = false,
+  jsonLd,
 } = Astro.props
 
 const abs = (path: string) => new URL(path, site.url).href
@@ -68,7 +73,9 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} – ${t('sit
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={site.twitter} />
     <meta name="twitter:image" content={abs(ogImage)} />
+    {jsonLd && <script type="application/ld+json" set:html={toJsonLdScript(jsonLd)} />}
     <slot name="head" />
+    <Analytics />
   </head>
   <body class="grain">
     <a

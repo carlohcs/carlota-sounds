@@ -1,0 +1,33 @@
+---
+/**
+ * Google Analytics 4, kept off the critical path: the queue is set up inline, and gtag.js is
+ * only requested after the page has loaded and the browser is idle. Only in production builds,
+ * and only on the real domain, so local dev and Vercel preview deployments are not counted.
+ * GA4 enhanced measurement records outbound clicks (Spotify, YouTube…) and the utm_* params
+ * of the Instagram bio link on its own.
+ */
+import { site } from '@/data/site'
+
+const id = site.analytics.ga4
+const host = new URL(site.url).hostname
+---
+
+{import.meta.env.PROD && <script is:inline define:vars={{ id, host }}>
+  if (location.hostname === host || location.hostname === `www.${host}`) {
+    window.dataLayer = window.dataLayer || []
+    window.gtag = function () {
+      dataLayer.push(arguments)
+    }
+    gtag('js', new Date())
+    gtag('config', id)
+    const load = () => {
+      const s = document.createElement('script')
+      s.async = true
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`
+      document.head.append(s)
+    }
+    const idle = () =>
+      'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2000)
+    document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+  }
+</script>}

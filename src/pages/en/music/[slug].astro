@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import Base from '@/layouts/Base.astro'
 import ReleaseDetail from '@/components/ReleaseDetail.astro'
-import { getReleaseStaticPaths, releaseDescription, releaseOgImage } from '@/lib/release-pages'
+import { getReleaseStaticPaths, releaseDescription, releaseOgImage, releasePageJsonLd } from '@/lib/release-pages'
 import { releaseAlternates } from '@/i18n/ui'
 
 export const getStaticPaths = (() => getReleaseStaticPaths()) satisfies GetStaticPaths
@@ -16,6 +16,7 @@ const ogImage = await releaseOgImage(release)
   description={releaseDescription(release, 'en')}
   alternates={releaseAlternates(release.id)}
   ogImage={ogImage}
+  jsonLd={releasePageJsonLd(release, 'en', ogImage)}
 >
   <ReleaseDetail release={release} newer={newer} older={older} />
 </Base>

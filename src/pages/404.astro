@@ -1,0 +1,36 @@
+---
+/**
+ * One 404 for the whole site (Vercel serves dist/404.html for any missing path), so it speaks
+ * both languages. Not indexed and left out of the sitemap.
+ */
+import Base from '@/layouts/Base.astro'
+import Seeds from '@/components/Seeds.astro'
+import { localizePath, useTranslations } from '@/i18n/ui'
+
+const pt = useTranslations('pt-br')
+const en = useTranslations('en')
+---
+
+<Base title={pt('notFound.title')} description={pt('notFound.body')}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="relative isolate overflow-hidden">
+    <Seeds />
+    <div class="wrap grid min-h-[80svh] content-center gap-10 pt-36 pb-16">
+      <div>
+        <p class="text-fog mb-2 font-medium">404</p>
+        <h1 class="font-script mb-4 text-[clamp(3.5rem,10vw,6.5rem)] leading-[.9]">{pt('notFound.title')}</h1>
+        <p class="text-fog mb-8 max-w-xl">{pt('notFound.body')}</p>
+        <a href={localizePath('/', 'pt-br')} class="btn btn-primary">
+          {pt('notFound.home')}
+        </a>
+      </div>
+      <div lang="en" class="border-fog/15 border-t pt-8">
+        <p class="font-script mb-2 text-4xl leading-none">{en('notFound.title')}</p>
+        <p class="text-fog mb-6 max-w-xl">{en('notFound.body')}</p>
+        <a href={localizePath('/', 'en')} class="btn btn-ghost">
+          {en('notFound.home')}
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

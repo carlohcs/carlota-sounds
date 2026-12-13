@@ -76,18 +76,29 @@ O site é em português (`/`) e inglês (`/en/`). Na Vercel, visitantes cujo nav
 
 Os textos da interface ficam em `src/i18n/ui.ts`.
 
+## SEO, compartilhamento e Analytics
+
+- **Sitemap**: gerado no build em `/sitemap-index.xml`, com a versão em pt-BR e em inglês de cada página. O `robots.txt` aponta para ele.
+- **Dados estruturados**: a home descreve o artista (`MusicGroup`) e cada lançamento descreve o álbum/single com faixas e durações (`MusicAlbum`), em JSON-LD.
+- **Imagem de compartilhamento**: `public/og/default.jpg` (1200x630). Para gerar de novo a partir de outra capa: `npm run og -- src/assets/covers/<slug>.jpg`. As páginas de lançamento usam a própria capa.
+- **Google Analytics 4**: carregado só em produção, só no domínio `carlota-sounds.art` e depois que a página termina de carregar, sem afetar a performance. O ID fica em `src/data/site.ts`.
+- **URLs sem barra no final** (`/musicas/ethereal`, `/en`). A Vercel redireciona `/x/` para `/x`.
+
 ## Estrutura
 
 ```
 src/
-  assets/      capas, logo, dandelion, foto do artista (otimizados no build)
+  assets/      capas, galeria, logo e foto do artista (otimizados no build)
   content/     catálogo: um YAML por lançamento (schema em src/content.config.ts)
   components/  componentes .astro
-  data/site.ts nome, URLs, plataformas, IDs do YouTube e Analytics
+  data/        site.ts (nome, URLs, plataformas, YouTube, Analytics) e gallery.ts (descrição das fotos)
   i18n/ui.ts   textos em pt-BR e en
-  lib/         consultas ao catálogo e links das plataformas
-  layouts/     layout base com meta tags, fontes e hreflang
-  pages/       rotas (pt-BR na raiz, inglês em /en)
+  lib/         catálogo, links das plataformas, feed do YouTube, vídeos por lançamento, JSON-LD
+  layouts/     layout base com meta tags, fontes, hreflang e Analytics
+  pages/       rotas (pt-BR na raiz, inglês em /en, 404 bilíngue)
   styles/      Tailwind + paleta tirada das capas
-docs/v2/       baseline de performance e protótipo visual
+public/        fontes, ícones, imagem de compartilhamento, robots.txt
+scripts/       og-image.mjs (imagem de compartilhamento)
+docs/v2/       baseline de performance da v1.6.0
+.github/       CI (testes + build) e rebuild diário do feed do YouTube
 ```
