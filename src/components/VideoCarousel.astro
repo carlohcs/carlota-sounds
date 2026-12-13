@@ -10,6 +10,7 @@ const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const videos = await getPlaylistVideos(site.youtube.playlistId)
 const playlistUrl = site.youtube.playlistUrl
+import { linkAttrs } from '@/lib/links'
 ---
 
 {/* If the feed could not be read at build time, the section is left out entirely */}
@@ -34,7 +35,7 @@ const playlistUrl = site.youtube.playlistUrl
     </Carousel>
 
     {playlistUrl && (
-      <a href={playlistUrl} class="btn btn-ghost mt-8">
+      <a href={playlistUrl} {...linkAttrs(playlistUrl)} class="btn btn-ghost mt-8">
         {t('videos.all')}
       </a>
     )}

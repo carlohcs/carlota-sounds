@@ -2,6 +2,7 @@
 import Logo from '@/components/Logo.astro'
 import LangSwitch from '@/components/LangSwitch.astro'
 import PlatformIcon from '@/components/PlatformIcon.astro'
+import { linkAttrs } from '@/lib/links'
 import { platforms, site, type PlatformId } from '@/data/site'
 import { localizePath, toLocale, useTranslations, type Alternates } from '@/i18n/ui'
 
@@ -35,8 +36,6 @@ const columns = [
     withLangSwitch: true,
   },
 ]
-/** External links open in a new tab; noopener keeps the opened page from reaching this one */
-const newTab = (href: string) => (/^https?:\/\//.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})
 const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-colors hover:underline'
 ---
 
@@ -48,7 +47,7 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
         <ul class="space-y-2.5 text-[1.0625rem]">
           {column.links.map((link) => (
             <li>
-              <a href={link.href} {...newTab(link.href)} class={linkClass}>
+              <a href={link.href} {...linkAttrs(link.href)} class={linkClass}>
                 {link.label}
               </a>
             </li>
@@ -72,7 +71,7 @@ const linkClass = 'text-petal/80 hover:text-petal underline-offset-4 transition-
         <li>
           <a
             href={p.url}
-            {...newTab(p.url)}
+            {...linkAttrs(p.url)}
             aria-label={p.name}
             title={p.name}
             class="text-petal/80 hover:text-petal block p-1 transition-colors"

@@ -19,6 +19,7 @@ interface Props {
 const { videoId, title, showTitle = true, class: className = '' } = Astro.props
 const t = useTranslations(toLocale(Astro.currentLocale))
 const label = `${t('video.watch')}: ${title}`
+import { linkAttrs } from '@/lib/links'
 ---
 
 <lite-youtube
@@ -37,7 +38,7 @@ const label = `${t('video.watch')}: ${title}`
     decoding="async"
     class="yt-poster"
   />
-  <a href={youtubeWatchUrl(videoId)} class="lyt-playbtn" title={label}>
+  <a href={youtubeWatchUrl(videoId)} {...linkAttrs(youtubeWatchUrl(videoId))} class="lyt-playbtn" title={label}>
     <span class="lyt-visually-hidden">{label}</span>
   </a>
 </lite-youtube>

@@ -11,6 +11,7 @@ const { links, class: className = '' } = Astro.props
 const t = useTranslations(toLocale(Astro.currentLocale))
 // Spotify already has its own play button next to this list
 const others = releasePlatformLinks(links).filter((l) => l.id !== 'spotify')
+import { linkAttrs } from '@/lib/links'
 ---
 
 {others.length > 0 && (
@@ -18,7 +19,7 @@ const others = releasePlatformLinks(links).filter((l) => l.id !== 'spotify')
     {t('release.alsoOn')}{' '}
     {others.map((l, i) => (
       <>
-        <a href={l.url} class="text-petal font-medium underline-offset-4 hover:underline">
+        <a href={l.url} {...linkAttrs(l.url)} class="text-petal font-medium underline-offset-4 hover:underline">
           {l.name}
         </a>
         {i < others.length - 2 ? ', ' : i === others.length - 2 ? ` ${t('list.and')} ` : ''}

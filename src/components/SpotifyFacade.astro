@@ -25,6 +25,7 @@ interface Props {
 const { url, title, trackCount = 1, class: className = '' } = Astro.props
 const t = useTranslations(toLocale(Astro.currentLocale))
 const height = trackCount > 1 ? 352 : 152
+import { linkAttrs } from '@/lib/links'
 ---
 
 <div
@@ -34,7 +35,7 @@ const height = trackCount > 1 ? 352 : 152
   data-height={height}
   data-title={`${t('release.playerTitle')}: ${title}`}
 >
-  <a href={url} class="btn btn-primary" data-facade-trigger>
+  <a href={url} {...linkAttrs(url)} class="btn btn-primary" data-facade-trigger>
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
       <path fill="currentColor" d="M8 5.5v13l11-6.5z"></path>
     </svg>

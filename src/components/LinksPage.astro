@@ -23,6 +23,7 @@ const [featured, [latestVideo]] = await Promise.all([
 ])
 const { title, cover, coverAlt, date, links } = featured.data
 const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube')
+import { linkAttrs } from '@/lib/links'
 ---
 
 <div class="relative isolate min-h-svh overflow-hidden">
@@ -85,7 +86,11 @@ const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube
       <ul class="mt-4 grid grid-cols-2 gap-2">
         {releaseLinks.map((l, i) => (
           <li class:list={[i === 0 && 'col-span-2']}>
-            <a href={l.url} class:list={['btn w-full justify-center', i === 0 ? 'btn-primary' : 'btn-ghost']}>
+            <a
+              href={l.url}
+              {...linkAttrs(l.url)}
+              class:list={['btn w-full justify-center', i === 0 ? 'btn-primary' : 'btn-ghost']}
+            >
               {i === 0 ? t('release.playOn') : l.name}
             </a>
           </li>
@@ -100,7 +105,7 @@ const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube
       <ul class="flex flex-col gap-2">
         {platforms.map((p) => (
           <li>
-            <a href={p.url} class="btn btn-ghost bg-penumbra/40 w-full justify-center">
+            <a href={p.url} {...linkAttrs(p.url)} class="btn btn-ghost bg-penumbra/40 w-full justify-center">
               {p.name}
             </a>
           </li>
@@ -113,7 +118,11 @@ const releaseLinks = releasePlatformLinks(links).filter((l) => l.id !== 'youtube
         <h2 id="links-video" class="font-script mb-3 text-3xl leading-none">
           {t('links.latestVideo')}
         </h2>
-        <a href={youtubeWatchUrl(latestVideo.id)} class="group block text-left">
+        <a
+          href={youtubeWatchUrl(latestVideo.id)}
+          {...linkAttrs(youtubeWatchUrl(latestVideo.id))}
+          class="group block text-left"
+        >
           <img
             src={`https://i.ytimg.com/vi/${latestVideo.id}/mqdefault.jpg`}
             alt=""

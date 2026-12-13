@@ -25,5 +25,5 @@ export const platforms: { id: PlatformId; name: string; url: string }[] = [
   { id: 'deezer', name: 'Deezer', url: 'https://www.deezer.com/artist/131229372' },
   { id: 'youtubeMusic', name: 'YouTube Music', url: 'https://music.youtube.com/channel/UCg3L9N9ZCeQ8JB4qhdL8qlg' },
   { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com/@carlota.sounds' },
-  { id: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/carlohcs' },
+  { id: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/carlota.sounds/' },
 ]
