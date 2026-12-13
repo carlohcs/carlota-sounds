@@ -3,13 +3,13 @@
 import Carousel from '@/components/Carousel.astro'
 import YouTubeFacade from '@/components/YouTubeFacade.astro'
 import { getPlaylistVideos } from '@/lib/youtube'
-import { platforms, site } from '@/data/site'
+import { site } from '@/data/site'
 import { formatDate, toLocale, useTranslations } from '@/i18n/ui'
 
 const locale = toLocale(Astro.currentLocale)
 const t = useTranslations(locale)
 const videos = await getPlaylistVideos(site.youtube.playlistId)
-const playlistUrl = platforms.find((p) => p.id === 'youtube')?.url
+const playlistUrl = site.youtube.playlistUrl
 ---
 
 {/* If the feed could not be read at build time, the section is left out entirely */}
