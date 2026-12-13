@@ -16,8 +16,7 @@
     "check": "astro check",
     "format": "prettier --write .",
     "test": "vitest run",
-    "og": "node scripts/og-image.mjs",
-    "instagram:token": "node scripts/instagram-token.mjs"
+    "og": "node scripts/og-image.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

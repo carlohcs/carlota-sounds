@@ -24,56 +24,61 @@ export function shortCaption(caption: string, max = 80): string {
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line
 }
 
-type ApiItem = {
-  caption?: string
-  media_type?: string
-  media_product_type?: string
-  thumbnail_url?: string
+type BeholdPost = {
   permalink?: string
+  mediaType?: string
+  isReel?: boolean
+  caption?: string
+  prunedCaption?: string
   timestamp?: string
+  thumbnailUrl?: string
+  sizes?: Record<'small' | 'medium' | 'large' | 'full', { mediaUrl?: string } | undefined>
+}
+
+export function beholdFeedUrl(feedId: string) {
+  return `https://feeds.behold.so/${encodeURIComponent(feedId)}`
 }
 
 /**
- * Latest reels through the Instagram API (Instagram Login, professional account), newest first.
- * Needs a long-lived access token. Throws on HTTP errors so the caller can fall back.
+ * Latest reels from a Behold.so JSON feed (behold.so connects to Instagram with the official
+ * API, no Meta app or token needed on our side). Reels come as VIDEO posts with isReel: true.
+ * Posters use Behold's optimized WebP copies. Throws on HTTP errors so the caller can fall back.
  */
-export async function fetchReelsFromApi(token: string, limit: number, fetcher: typeof fetch = fetch): Promise<Reel[]> {
-  const url = new URL('https://graph.instagram.com/me/media')
-  url.search = new URLSearchParams({
-    fields: 'caption,media_type,media_product_type,thumbnail_url,permalink,timestamp',
-    limit: '50',
-    access_token: token,
-  }).toString()
-  const response = await fetcher(url, { signal: AbortSignal.timeout(8000) })
+export async function fetchReelsFromBehold(
+  feedId: string,
+  limit: number,
+  fetcher: typeof fetch = fetch,
+): Promise<Reel[]> {
+  const response = await fetcher(beholdFeedUrl(feedId), { signal: AbortSignal.timeout(8000) })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  const data = (await response.json()) as { data?: ApiItem[] }
-  return (data.data ?? [])
-    .filter((item) => item.media_product_type === 'REELS' || item.media_type === 'VIDEO')
-    .filter((item) => item.permalink && isReelUrl(item.permalink))
-    .map((item) => ({
-      url: item.permalink!,
-      caption: shortCaption(item.caption ?? ''),
-      thumbnail: item.thumbnail_url,
-      published: item.timestamp ? new Date(item.timestamp) : undefined,
+  const data = (await response.json()) as { posts?: BeholdPost[] }
+  return (data.posts ?? [])
+    .filter((post) => post.mediaType === 'VIDEO' && post.isReel !== false)
+    .filter((post) => post.permalink && isReelUrl(post.permalink))
+    .map((post) => ({
+      url: post.permalink!,
+      caption: shortCaption(post.prunedCaption ?? post.caption ?? ''),
+      thumbnail: post.sizes?.medium?.mediaUrl ?? post.sizes?.small?.mediaUrl ?? post.thumbnailUrl,
+      published: post.timestamp ? new Date(post.timestamp) : undefined,
     }))
     .sort((a, b) => (b.published?.getTime() ?? 0) - (a.published?.getTime() ?? 0))
     .slice(0, limit)
 }
 
 /**
- * Reels for the home page. Uses the API when INSTAGRAM_ACCESS_TOKEN is set, otherwise the manual
- * list. Never throws: on API errors it falls back to the manual list (or nothing).
+ * Reels for the home page: the Behold feed when BEHOLD_FEED_ID is set, otherwise the manual
+ * list. Never throws: on feed errors (or an empty feed) it falls back to the manual list.
  */
 export async function getReels(
   manual: ManualReel[],
-  { limit = 12, token = import.meta.env.INSTAGRAM_ACCESS_TOKEN, fetcher = fetch } = {},
+  { limit = 12, feedId = import.meta.env.BEHOLD_FEED_ID, fetcher = fetch } = {},
 ): Promise<Reel[]> {
-  if (token) {
+  if (feedId) {
     try {
-      const reels = await fetchReelsFromApi(token, limit, fetcher)
+      const reels = await fetchReelsFromBehold(feedId, limit, fetcher)
       if (reels.length) return reels
     } catch (error) {
-      console.warn(`[instagram] API failed, using the manual list: ${(error as Error).message}`)
+      console.warn(`[instagram] Behold feed failed, using the manual list: ${(error as Error).message}`)
     }
   }
   return manual

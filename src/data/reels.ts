@@ -1,8 +1,8 @@
 import type { ManualReel } from '@/lib/instagram'
 
 /**
- * Reels shown on the home page when INSTAGRAM_ACCESS_TOKEN is not set (with the token the
- * latest reels are read automatically). Newest first. Empty list = no section.
+ * Reels shown on the home page when BEHOLD_FEED_ID is not set (with it, the latest reels are
+ * read automatically from the Behold feed). Newest first. Empty list = no section.
  *
  * For each reel: the link (Instagram → ⋯ → Copy link), a short caption and, optionally, a
  * vertical poster image saved in src/assets/reels/ and imported here.

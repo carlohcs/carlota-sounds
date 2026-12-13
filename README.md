@@ -49,7 +49,6 @@ npm run preview  # serve o dist/ localmente, como em produção
 npm test         # testes (Vitest)
 npm run format   # formata o código (Prettier)
 npm run og       # gera a imagem de compartilhamento (veja abaixo)
-npm run instagram:token  # gera ou renova o token do Instagram (veja "Reels do Instagram")
 ```
 
 Variáveis de ambiente são opcionais. Para usá-las localmente, copie `.env.example` para `.env`. O `.env` não vai para o git.
@@ -57,7 +56,7 @@ Variáveis de ambiente são opcionais. Para usá-las localmente, copie `.env.exa
 | Variável | Para que serve | Sem ela |
 |---|---|---|
 | `YOUTUBE_API_KEY` | Lê a playlist inteira do YouTube e ordena por data | Usa o RSS (só os 15 primeiros da playlist) |
-| `INSTAGRAM_ACCESS_TOKEN` | Lista os últimos reels automaticamente | Usa a lista manual em `src/data/reels.ts` |
+| `BEHOLD_FEED_ID` | Lista os últimos reels automaticamente (via behold.so) | Usa a lista manual em `src/data/reels.ts` |
 
 ## Tarefas do dia a dia
 
@@ -121,24 +120,16 @@ A home mostra os últimos reels num carrossel, logo depois dos vídeos. Cada car
 Há duas formas de alimentar a seção:
 
 1. **Lista manual (sem configurar nada):** edite `src/data/reels.ts`. Para cada reel, coloque o link (no Instagram: ⋯ → Copiar link), uma legenda curta e, se quiser, uma capa vertical salva em `src/assets/reels/`.
-2. **Automático:** com a variável `INSTAGRAM_ACCESS_TOKEN`, o build busca os 12 reels mais recentes pela API do Instagram, já com capa, legenda e data. Se a API falhar ou o token vencer, o site usa a lista manual.
+2. **Automático, pelo [Behold](https://behold.so):** o Behold conecta no Instagram pela API oficial (você entra só com o login do @carlota.sounds, sem app da Meta, token ou portfólio empresarial) e gera um feed JSON. Com a variável `BEHOLD_FEED_ID`, o build lê os reels mais recentes desse feed, com capa, legenda e data. Se o feed falhar ou vier vazio, o site usa a lista manual.
 
-#### Como gerar o `INSTAGRAM_ACCESS_TOKEN`
+#### Como configurar o Behold
 
-Requisitos: a @carlota.sounds precisa ser **conta profissional** e estar como **Testador do Instagram** num app da Meta (developers.facebook.com → app do tipo Business → caso de uso "Gerenciar mensagens e conteúdo no Instagram" → Funções → Testadores do Instagram; aceite o convite em https://www.instagram.com/accounts/manage_access/).
+1. Crie uma conta grátis em https://behold.so e conecte o Instagram **@carlota.sounds** (a conta precisa ser profissional, de criador ou empresa).
+2. Crie um feed do tipo **JSON**.
+3. Copie o **ID do feed**, que é a parte final do endereço `https://feeds.behold.so/<ID>`.
+4. Na Vercel: Project Settings → Environment Variables → `BEHOLD_FEED_ID` (Production e Preview). Localmente, no `.env`.
 
-O botão "Gerar token" do painel da Meta exige um portfólio empresarial e costuma travar. O script `npm run instagram:token` faz o mesmo pelo login direto do Instagram:
-
-1. No painel do app, em **Configuração da API com login do Instagram → Configurar o login do Instagram para empresas**, copie o **ID do app do Instagram** e a **chave secreta do app do Instagram**, e cadastre `https://carlota-sounds.art/` em **URIs de redirecionamento do OAuth válidos**.
-2. No `.env`, preencha `INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET`.
-3. Rode `npm run instagram:token`. O script mostra um link: abra no navegador logado como @carlota.sounds e autorize.
-4. O navegador vai para `https://carlota-sounds.art/?code=…`. Copie o endereço inteiro da barra e cole no terminal.
-5. O script troca o código pelo token de 60 dias, confirma o usuário e salva `INSTAGRAM_ACCESS_TOKEN` no `.env`. O token não aparece inteiro na tela.
-6. Copie esse valor para a Vercel (Project Settings → Environment Variables, Production e Preview) e faça um novo deploy.
-
-O código do passo 4 vale 1 hora e só pode ser usado uma vez; se der erro, repita a partir do passo 3.
-
-**Renovação:** o token vale 60 dias. Antes de vencer (e com pelo menos 24 horas de uso), rode `npm run instagram:token -- --refresh` e atualize o valor na Vercel. Se vencer, refaça os passos 3 a 6.
+O plano grátis mostra até **6 posts por feed** e atualiza **1 vez por dia**, com 1.200 visualizações por mês. Como o site lê o feed só no build, cada deploy conta como uma visualização, não cada visitante. Os reels novos aparecem no rebuild diário (veja "Atualização diária"). Fotos e carrosséis do feed são ignorados: só os reels entram na seção.
 
 ### Imagem de compartilhamento
 
@@ -262,7 +253,7 @@ src/
   pages/         rotas: pt-BR na raiz, inglês em /en, 404 bilíngue
   styles/        Tailwind + paleta tirada das capas
 public/          fontes, ícones, imagem de compartilhamento, robots.txt, manifest
-scripts/         og-image.mjs (imagem de compartilhamento) e instagram-token.mjs (token dos reels)
+scripts/         og-image.mjs (imagem de compartilhamento)
 docs/            comparativo de performance (v2/) e plano de anúncios
 .github/         CI (testes + build) e rebuild diário dos vídeos
 ```
