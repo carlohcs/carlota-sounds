@@ -201,8 +201,10 @@ npx lighthouse http://localhost:4321 --form-factor=mobile --only-categories=perf
   - nada do Google é carregado e nenhum cookie é criado antes do "Aceitar";
   - a escolha fica salva no navegador e pode ser mudada em "Preferências de cookies", no rodapé. Recusar depois de aceitar desliga a coleta e apaga os cookies `_ga`;
   - o script só carrega em produção, no domínio `carlota-sounds.art`, e depois que a página termina de carregar. Previews da Vercel e testes locais não enviam dados.
+- **Eventos do Analytics** (só para quem aceitou os cookies): `follow_click` (Instagram e YouTube), `listen_click` (Spotify, Apple Music, Deezer, YouTube Music), `video_play` e `share`, com a plataforma e a seção da página. Marque `follow_click` como evento principal em Administrador → Eventos para medir quantas visitas viram seguidores.
 - **Link da bio com rastreamento:** para separar as visitas do Instagram no Analytics, use
   `https://carlota-sounds.art/links?utm_source=instagram&utm_medium=social&utm_campaign=bio`.
+- **Anúncios:** o plano para investir R$50 em Instagram e YouTube está em `docs/plano-anuncios-50.md`.
 
 ## Deploy
 
@@ -233,7 +235,7 @@ src/
   styles/        Tailwind + paleta tirada das capas
 public/          fontes, ícones, imagem de compartilhamento, robots.txt, manifest
 scripts/         og-image.mjs (imagem de compartilhamento)
-docs/v2/         comparativo de performance entre v1.6.0 e v2.0.0
+docs/            comparativo de performance (v2/) e plano de anúncios
 .github/         CI (testes + build) e rebuild diário dos vídeos
 ```
 
