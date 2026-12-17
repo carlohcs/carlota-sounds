@@ -77,6 +77,14 @@ const neighbours = [
         {describeRelease(release.data, t)}. {t('release.released')}{' '}
         <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date, locale)}</time>.
       </p>
+      {/* The release's own text, when written: unique content is what gets a page indexed */}
+      {release.data.description && (
+        <div class="mb-6 max-w-xl space-y-3 text-[1.0625rem] leading-relaxed">
+          {release.data.description[locale].split(/\n\s*\n/).map((paragraph) => (
+            <p>{paragraph.trim()}</p>
+          ))}
+        </div>
+      )}
       <p class="text-fog/90 mb-8 max-w-xl text-[0.9375rem]">{about}</p>
       <div class="mb-5 flex flex-wrap items-center gap-3">
         <SpotifyFacade url={links.spotify} title={title} trackCount={tracks.length} />

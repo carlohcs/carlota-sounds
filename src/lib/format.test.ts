@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { useTranslations } from '@/i18n/ui'
-import { describeRelease, joinNames, lowerFirstWord } from './format'
+import { describeRelease, joinNames, lowerFirstWord, summarize } from './format'
 
 const pt = useTranslations('pt-br')
 const en = useTranslations('en')
@@ -37,5 +37,17 @@ describe('lowerFirstWord', () => {
     expect(lowerFirstWord('Cover with José Williams Diniz')).toBe('cover with José Williams Diniz')
     expect(lowerFirstWord('Single')).toBe('single')
     expect(lowerFirstWord('EP')).toBe('EP')
+  })
+})
+
+describe('summarize', () => {
+  it('keeps a short first paragraph as it is', () => {
+    expect(summarize('Uma música sobre recomeços.\n\nGravada em casa.')).toBe('Uma música sobre recomeços.')
+  })
+  it('cuts a long paragraph at a word boundary', () => {
+    const text = 'palavra '.repeat(40)
+    const out = summarize(text)
+    expect(out.length).toBeLessThanOrEqual(155)
+    expect(out.endsWith('palavra…')).toBe(true)
   })
 })

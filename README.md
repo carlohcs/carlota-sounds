@@ -77,6 +77,13 @@ cover: ../../assets/covers/nome-da-musica.jpg
 coverAlt:
   pt-br: Descrição da capa para leitores de tela
   en: Cover description for screen readers
+description: # opcional, mas recomendado: texto próprio da página (veja abaixo)
+  pt-br: |
+    Como a música nasceu, o que ela quer dizer, instrumentos e gravação.
+
+    Uma linha em branco separa os parágrafos.
+  en: |
+    How the song came about, what it means, instruments and recording.
 tracks:
   - title: Nome da Música
     duration: "3:21"
@@ -92,6 +99,8 @@ links:
 O `npm run build` valida todos os campos. Se algo estiver errado, ele aponta o arquivo e o campo, por exemplo `links.spotify: Spotify album URL` ou `tracks.0.duration: use m:ss`. O link do Spotify aceita o formato copiado do app (`/intl-pt/album/...?si=...`).
 
 Lançamentos com mais de uma faixa podem ter um vídeo por faixa, com `youtube` dentro de cada item de `tracks`.
+
+**Escreva a `description`.** Sem ela, a página da música só tem título, capa, data e texto padrão, igual ao de todas as outras, e o Google tende a deixá-la em "Detectada, mas não indexada". Com ela, o texto aparece na página e o primeiro parágrafo vira a meta description (cortado em ~155 caracteres). Dois ou três parágrafos curtos, diferentes em cada música, já fazem diferença.
 
 ### Galeria de fotos (seção Sobre)
 
@@ -214,6 +223,7 @@ npx lighthouse http://localhost:4321 --form-factor=mobile --only-categories=perf
 
 - **Sitemap:** gerado no build em `/sitemap-index.xml`, com a versão em pt-BR e em inglês de cada página. O `robots.txt` aponta para ele.
 - **Dados estruturados (JSON-LD):** a home descreve o artista (`MusicGroup`) e cada página de música descreve o lançamento (`MusicAlbum`), com faixas, durações e convidados.
+- **Página 404:** `noindex` e sem `canonical`/`hreflang` (o `noindex` do layout cuida disso).
 - **URLs sem barra no final** (`/musicas/ethereal`, `/en`). A Vercel redireciona `/x/` para `/x`.
 - **Google Analytics 4, com consentimento:**
   - na primeira visita aparece um aviso pedindo permissão;
