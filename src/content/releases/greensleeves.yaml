@@ -8,6 +8,15 @@ cover: ../../assets/covers/greensleeves.jpg
 coverAlt:
   pt-br: Luz rosa no fim de um caminho entre árvores
   en: Pink light at the end of a path through the trees
+description:
+  pt-br: |
+    Uma versão de Greensleeves, a canção tradicional inglesa, gravada em parceria com o meu grande amigo e professor José Williams Diniz.
+
+    Foi com ele que aprendi os primeiros passos no violão e na música. Esta gravação é um jeito de retribuir um pouco de tudo o que ele me ensinou.
+  en: |
+    A version of Greensleeves, the traditional English song, recorded with my great friend and teacher José Williams Diniz.
+
+    He is the one who taught me my first steps on the guitar and in music. This recording is a way to give back a little of everything he taught me.
 tracks:
   - title: Greensleeves
     duration: "1:37"

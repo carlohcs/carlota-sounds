@@ -27,3 +27,14 @@ export function lowerFirstWord(text: string): string {
   const lowered = first === first.toUpperCase() ? first : first.toLowerCase()
   return [lowered, ...rest].join(' ')
 }
+
+/** First paragraph, cut at a word boundary to fit a search snippet (~155 characters). */
+export function summarize(text: string, max = 155) {
+  const first = text
+    .split(/\n\s*\n/)[0]
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (first.length <= max) return first
+  const cut = first.slice(0, max - 1)
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:.]+$/, '')}…`
+}

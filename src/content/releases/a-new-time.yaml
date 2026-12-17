@@ -5,6 +5,15 @@ cover: ../../assets/covers/a-new-time.jpg
 coverAlt:
   pt-br: Sementes de dente-de-leão flutuando sobre montanhas em aquarela rosada
   en: Dandelion seeds drifting over pink watercolor mountains
+description:
+  pt-br: |
+    A New Time nasceu de um momento difícil no Brasil, em que os problemas se acumulavam e a sensação era de que tudo só piorava.
+
+    No meio disso, ficam as perguntas: vamos ter um tempo novo? Um tempo em que dê para viver em paz e com dignidade? A música é essa espera, com esperança, pelo que vem pela frente.
+  en: |
+    A New Time came out of a hard moment in Brazil, when problems kept piling up and it felt like things were only getting worse.
+
+    In the middle of it, the questions remain: will we have a new time? A time when we can live in peace and with honor? The song is that wait, a hopeful one, for what comes next.
 tracks:
   - title: A New Time
     duration: "4:38"

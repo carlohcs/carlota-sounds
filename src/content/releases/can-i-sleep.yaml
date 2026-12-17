@@ -5,6 +5,15 @@ cover: ../../assets/covers/can-i-sleep.jpg
 coverAlt:
   pt-br: Céu vermelho sobre um mar azul-escuro com rabiscos de luz brilhando
   en: Red sky over a dark blue sea with glowing scribbles of light
+description:
+  pt-br: |
+    Can I Sleep? é um EP de quatro faixas sobre as noites em que o sono não vem, e cada música representa uma parte delas.
+
+    Drops of Sleep são as gotas de sono que todos nós temos quando não conseguimos dormir. Night Walk são as caminhadas noturnas, na rua ou dentro de casa, quando a cabeça não para. God's Help é a ajuda de Deus para as nossas preces. E Penumbra é aquela sombra que sempre nos persegue nos dias difíceis.
+  en: |
+    Can I Sleep? is a four-track EP about the nights when sleep won't come, and each song stands for a part of them.
+
+    Drops of Sleep are the small drops of sleep we all get when we can't really sleep. Night Walk is the late-night walking, out on the street or inside the house, when the mind won't stop. God's Help is God's help for our prayers. And Penumbra is the shadow that always follows us on hard days.
 tracks:
   - title: Drops of Sleep
     duration: "1:30"

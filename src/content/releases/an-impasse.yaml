@@ -5,6 +5,11 @@ cover: ../../assets/covers/an-impasse.jpg
 coverAlt:
   pt-br: Textura de tinta roxa e coral com uma faixa magenta na lateral
   en: Purple and coral paint texture with a magenta stripe on the side
+description:
+  pt-br: |
+    Quem nunca passou por um impasse? An Impasse é sobre aquele momento em que a gente fica parado entre caminhos, sem saber para que lado seguir.
+  en: |
+    Who has never been through an impasse? An Impasse is about that moment when you stand still between paths, not knowing which way to go.
 tracks:
   - title: An Impasse
     duration: "4:07"

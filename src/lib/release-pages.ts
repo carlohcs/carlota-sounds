@@ -1,7 +1,7 @@
 import { getImage } from 'astro:assets'
 import { platforms, site } from '@/data/site'
 import { formatDate, htmlLang, localizePath, releasePath, useTranslations, type Locale } from '@/i18n/ui'
-import { describeRelease, joinNames, lowerFirstWord } from '@/lib/format'
+import { describeRelease, joinNames, lowerFirstWord, summarize } from '@/lib/format'
 import { releasePlatformLinks } from '@/lib/platforms'
 import { getReleases, type Release } from '@/lib/releases'
 import { artistJsonLd, breadcrumbJsonLd, releaseJsonLd, websiteJsonLd } from '@/lib/structured-data'
@@ -18,7 +18,9 @@ export async function getReleaseStaticPaths() {
 /** Meta description, e.g. "Ethereal: single de Carlota Sounds, lançado em 21 de novembro de 2025. Ouça no Spotify e Apple Music." */
 export function releaseDescription(release: Release, locale: Locale) {
   const t = useTranslations(locale)
-  const { title, date, links } = release.data
+  const { title, date, links, description } = release.data
+  // A written description beats the template: unique snippets help indexing and clicks
+  if (description) return summarize(description[locale])
   const kind = lowerFirstWord(describeRelease(release.data, t))
   const where = joinNames(
     releasePlatformLinks(links).map((l) => l.name),

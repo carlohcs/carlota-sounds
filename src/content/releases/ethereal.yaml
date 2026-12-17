@@ -6,6 +6,15 @@ cover: ../../assets/covers/ethereal.jpg
 coverAlt:
   pt-br: Um cometa feito de sementes de dente-de-leão cruzando uma nebulosa violeta e rosa
   en: A comet made of dandelion seeds crossing a violet and pink nebula
+description:
+  pt-br: |
+    Ethereal conta um sonho: uma noite em que o universo inteiro aparecia em tons de roxo, e dava para atravessá-lo e vê-lo em todo o seu esplendor.
+
+    É uma viagem celestial deslumbrante, que termina no encontro com o Criador. E sim: Ele é incrível.
+  en: |
+    Ethereal tells of a dream: one night the whole universe appeared in shades of purple, and you could travel through it and see it in all its splendor.
+
+    It is a dazzling celestial journey that ends with meeting the Creator. And yes: He's amazing.
 tracks:
   - title: Ethereal
     duration: "4:26"

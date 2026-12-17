@@ -7,6 +7,15 @@ cover: ../../assets/covers/stay-home-stay-safe.jpg
 coverAlt:
   pt-br: Neblina sobre montanhas cobertas de floresta
   en: Fog over forest-covered mountains
+description:
+  pt-br: |
+    Stay Home, Stay Safe é uma reflexão sobre o tempo da pandemia: um convite para tomar consciência e ficar seguro em casa. Passe essa reflexão adiante.
+
+    Um obrigado especial à minha querida amiga Nathany Mendonça. A base inicial e a ideia da música são dela.
+  en: |
+    Stay Home, Stay Safe is a reflection on the pandemic years: a call to stay aware and stay safe at home. Pass this reflection on.
+
+    A special thanks to my dear friend Nathany Mendonça. The first sketch and the idea for the song are hers.
 tracks:
   - title: "Stay Home, Stay Safe"
     duration: "2:51"

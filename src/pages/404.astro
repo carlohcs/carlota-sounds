@@ -17,9 +17,8 @@ const blocks: { locale: Locale; lang: string }[] = [
 const pt = useTranslations('pt-br')
 ---
 
-<Base title={pt('notFound.title')} description={pt('notFound.body')}>
+<Base title={pt('notFound.title')} description={pt('notFound.body')} noindex>
   <Fragment slot="head">
-    <meta name="robots" content="noindex" />
     <script is:inline>
       ;(() => {
         const cookie = document.cookie.match(/(?:^|;\s*)lang=([^;]+)/)?.[1]

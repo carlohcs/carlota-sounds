@@ -5,6 +5,15 @@ cover: ../../assets/covers/restos-do-que-nao-aconteceu.jpg
 coverAlt:
   pt-br: Fumaça verde sobre um fundo escuro com luzes desfocadas
   en: Green smoke against a dark background with blurred lights
+description:
+  pt-br: |
+    Restos do Que Não Aconteceu é uma composição autoral construída a partir de um riff do canal Music is Win.
+
+    Foi gravada em casa, no Reaper, com uma placa de som Focusrite Scarlett 2i2.
+  en: |
+    Restos do Que Não Aconteceu (Remains of What Didn't Happen) is an original composition built on a riff from the Music is Win channel.
+
+    It was recorded at home in Reaper, with a Focusrite Scarlett 2i2 sound card.
 tracks:
   - title: Restos do Que Não Aconteceu
     duration: "1:59"

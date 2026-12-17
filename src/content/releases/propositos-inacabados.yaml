@@ -5,6 +5,11 @@ cover: ../../assets/covers/propositos-inacabados.jpg
 coverAlt:
   pt-br: Uma pessoa sozinha no fim de um quebra-mar de pedras sob um céu rosado
   en: A lone person at the end of a rocky jetty under a pink sky
+description:
+  pt-br: |
+    Duas composições autorais, Esperança e Passos de um Solitário, inspiradas na beleza do improviso.
+  en: |
+    Two original compositions, Esperança (Hope) and Passos de um Solitário (Steps of a Loner), inspired by the beauty of improvisation.
 tracks:
   - title: Esperança
     duration: "1:00"
