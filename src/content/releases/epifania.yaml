@@ -5,6 +5,15 @@ cover: ../../assets/covers/epifania.jpg
 coverAlt:
   pt-br: Uma folha seca caída no asfalto
   en: A dry leaf lying on the asphalt
+description:
+  pt-br: |
+    Epifania é uma composição autoral, feita para ouvir com um bom fone de ouvido e relaxar.
+
+    Foi gravada em casa, no Reaper, com uma placa de som Focusrite Scarlett 2i2.
+  en: |
+    Epifania is an original composition, made to be heard with good headphones on, to relax.
+
+    It was recorded at home in Reaper, with a Focusrite Scarlett 2i2 sound card.
 tracks:
   - title: Epifania
     duration: "3:36"
